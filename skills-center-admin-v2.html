@@ -13091,7 +13091,7 @@ function apivScoreCell(r){
   if (r.status === 'progress') return '<span class="apiv-sc">In progress</span><span class="apiv-mut">Started ' + r.started + '</span>';
   if (r.status === 'video') return '<span class="apiv-sc">Video interview requested</span><span class="apiv-mut">Waiting for the agent</span>';
   if (r.status === 'pending') return '<span class="apiv-sc">Score pending</span><span class="apiv-mut">Hallo is still scoring</span>';
-  if (r.status === 'ended') return '<span class="apiv-sc">Disqualified</span><span class="apiv-mut">Cheating detected</span>';   /* Hallo ended the assessment (cheating) — no score */
+  if (r.status === 'ended') return '<span class="apiv-sc">A1 (0)</span><span class="apiv-mut">Disqualified · cheating detected</span>';   /* Hallo still returns a score when it disqualifies */   /* Hallo ended the assessment (cheating) — no score */
   const v = apivOverall(r);
   return '<span class="apiv-sc">' + (r.kind === 'lang' ? aivLvl(v) + ' (' + v.toFixed(1) + ')' : v.toFixed(1) + '/10') + '</span>';
 }
@@ -13305,9 +13305,17 @@ function apivRenderResult(){
     el.innerHTML = h; return;
   }
   if (r.status === 'ended'){   /* Hallo disqualified (cheating detected): no score, but integrity + diagnostics stay (like Hallo) */
-    h += '<div class="apiv-alert-d" role="alert"><b>Cheating detected</b><span>Hallo detected signs of cheating during this assessment and ended it, so no score was calculated.</span></div>' +
+    h += '<div class="apiv-alert-d" role="alert"><b>Cheating detected</b><span>Hallo detected signs of cheating during this assessment, so it was disqualified. The score below may not reflect the agent’s real ability.</span></div>' +
       apivHeader(r, '<span class="lbl">Hallo recommendation</span><span class="aiv-badge is-rejected">Disqualified</span>') +
-      r.types.map(function(t){ return '<div class="aiv-card"><div class="hd"><h2>' + aivEsc(r.lang) + ' - ' + aivEsc(t) + '</h2><div class="apiv-ns">Not scored</div></div></div>'; }).join('') +
+      r.types.map(function(t, i){   /* Disqualified still has a score in Hallo (here A1 (0)); same layout as a scored part, empty blocks left as Hallo shows them */
+        const body = '<div class="aiv-ovs"><div class="l"><div class="aiv-bar"><i style="width:0%"></i></div><div class="d">' + r.date + '</div></div>' +
+            '<div class="r"><div class="k">Overall score</div><div class="aiv-big">A1 <span style="font-size:14px;color:#6B7280;font-weight:400">(0)</span></div></div></div>' +
+          '<div class="aiv-sec"><div class="aiv-sech">Detailed skills<button type="button" class="aiv-info apiv-help" aria-label="Evaluated criteria" onclick="event.stopPropagation();apivCriteria(\'' + t + '\')">' + APIV_HELP + '</button></div></div>' +
+          '<div class="aiv-sec"><div class="aiv-qh"><span>' + aivEsc(t) + ' assessment questions</span></div>' +
+          '<div class="aiv-q" style="display:block"><div><span class="n">Q1.</span> Write an email to your parents to convince them to have a family game night every week. Explain why you think it is important and what games you would like to play together.</div></div>' +
+          '<div class="aiv-q" style="display:block"><div><span class="n">Q2.</span></div></div></div>' +
+          '<div class="aiv-sec"><div class="aiv-sech">Personalized Feedback</div><ul class="aiv-fb"><li>We detected signs of cheating during this assessment, so no improvements were generated.</li></ul></div>';
+        return apivAcc('apiv-dq-' + i, aivEsc(r.lang) + ' - ' + aivEsc(t), '<span class="aiv-hsc"><span class="aiv-big" style="font-size:16px">A1 <span style="font-size:13px;color:#6B7280;font-weight:400">(0)</span></span>' + apivPassTag(0) + '</span>', body); }).join('') +
       apivIntegSec(r) + apivSysSec(r);
     el.innerHTML = h; return;
   }
