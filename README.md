@@ -22,3 +22,7 @@ The agent side of these flows lives in [agent-marketplace](https://github.com/mh
 ## Files
 
 - `Admins/` and `videos/` — images and clips used by the prototypes.
+
+## Files
+
+- `media/` — images and videos used by `skills-center-admin-v2.html` (kept out of the HTML so the page stays small). Keep it next to the HTML file.
