@@ -1402,7 +1402,7 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
     <div class="flex items-start justify-between gap-4 mb-8 flex-wrap">
       <div>
         <h2 class="text-2xl font-medium">Test library</h2>
-        <p class="text-sm text-gray-600 mt-1 max-w-2xl">Configure skills tests: Typeform quizzes for theoretical knowledge, simulations for operational skills.</p>
+        <p class="text-sm text-gray-600 mt-1 max-w-2xl">Configure skills tests: Typeform quizzes for theoretical knowledge, simulations for operational skills, Hallo AI interviews for communication and job skills.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
       <button type="button" onclick="ailGo()"
@@ -1730,7 +1730,7 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
   </nav>
   <div class="mb-6">
     <h1 class="text-2xl font-medium">Add Skills Test</h1>
-    <p class="text-sm text-gray-500 mt-1 max-w-2xl">Set up the test details, then choose how agents are assessed: a Typeform quiz or an interactive simulation.</p>
+    <p class="text-sm text-gray-500 mt-1 max-w-2xl">Set up the test details, then choose how agents are assessed: a Typeform quiz, an interactive simulation or a Hallo AI interview.</p>
   </div>
 
   <div class="bg-white rounded-xl border border-border shadow-sm p-7 max-w-3xl flex flex-col gap-6">
@@ -1811,6 +1811,13 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
           </div>
           <p style="font-size:12px;color:#6B7280;line-height:1.5">Assess <span style="font-weight:600;color:#374151">operational skills</span> with an interactive Audio &amp; Image simulation.</p>
         </div>
+        <div class="ats1-engine-card" id="ats1-card-ai" onclick="ats1SelectEngine('ai')">
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px">
+            <svg class="ats1-eng-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M12 8V6"/><path d="M8 12h.01"/><path d="M16 12h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>
+            <span class="ats1-engine-title" style="font-size:13.5px;font-weight:600;color:#374151">AI Interview</span>
+          </div>
+          <p style="font-size:12px;color:#6B7280;line-height:1.5">Assess <span style="font-weight:600;color:#374151">communication and job skills</span> with a Hallo AI interview.</p>
+        </div>
       </div>
     </div>
 
@@ -1846,6 +1853,27 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
       </div>
     </div>
 
+    <!-- AI Interview panel (shown when AI Interview selected) — DS "AI Interview panel" -->
+    <div id="ats1-ai-wrap" style="display:none;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:16px;padding:16px 20px">
+      <div class="aisx-f" id="aisx-a-f">
+        <label class="aisx-l" id="aisx-a-lbl">Assessment</label>
+        <div class="relative" id="aisx-a-wrap">
+          <button type="button" class="aisx-trg" id="aisx-a-trg" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="aisx-a-lbl" onclick="event.stopPropagation();aisxToggle('a')"><span id="aisx-a-val" class="aisx-ph">Select an assessment</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="aisx-menu" id="aisx-a-menu" hidden onclick="event.stopPropagation()"><div class="ats1-dd-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="aisx-a-q" placeholder="Search assessments" oninput="aisxRender('a')"/></div><div class="aisx-opts" id="aisx-a-opts" role="listbox"></div></div>
+        </div>
+        <p class="ats1-err" id="aisx-a-err" hidden></p>
+      </div>
+      <div class="aisx-f" id="aisx-l-f" style="margin-top:12px;max-width:calc(50% - 12px)">
+        <label class="aisx-l" id="aisx-l-lbl">Language</label>
+        <div class="relative" id="aisx-l-wrap">
+          <button type="button" class="aisx-trg" id="aisx-l-trg" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="aisx-l-lbl" onclick="event.stopPropagation();aisxToggle('l')"><span id="aisx-l-val" class="aisx-ph">Select a language</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="aisx-menu" id="aisx-l-menu" hidden onclick="event.stopPropagation()"><div class="ats1-dd-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="aisx-l-q" placeholder="Search languages" oninput="aisxRender('l')"/></div><div class="aisx-opts" id="aisx-l-opts" role="listbox"></div></div>
+        </div>
+        <p class="ats1-err" id="aisx-l-err" hidden></p>
+      </div>
+      <p id="aisx-help" style="font-size:12px;color:#6B7280;margin:8px 0 0;line-height:1.5">Agents take this Hallo assessment in the language you choose.</p>
+    </div>
+
     <!-- Category -->
     <div>
       <label class="block text-sm font-medium text-foreground mb-1.5">Category</label>
@@ -1871,7 +1899,7 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
 
     <!-- Threshold + Duration -->
     <div class="grid grid-cols-2 gap-x-6">
-      <div>
+      <div id="ats1-threshold-f">
         <label for="ats1-threshold" class="block text-sm font-medium text-foreground mb-1.5">Passing threshold (%)</label>
         <input id="ats1-threshold" type="number" min="0" max="100" inputmode="numeric" value="80" oninput="ats1Field(this)" onblur="ats1Touch(this)" data-req="Passing threshold" aria-required="true"
                class="border-input flex h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-primary-300 focus-visible:[box-shadow:var(--focus-ring-shadow-sm)]"/>
@@ -3126,8 +3154,9 @@ function updateListProcTrigger() {
 }
 
 // ── Test method filter (multi-select, mirrors the category filter) ──
-const LIST_METHOD_OPTIONS = ['Typeform', 'Audio simulation', 'Image simulation', 'Audio & Image simulation'];
+const LIST_METHOD_OPTIONS = ['Typeform', 'Audio simulation', 'Image simulation', 'Audio & Image simulation', 'AI interview'];
 function skillMethodLabel(s) {
+  if (s.engine === 'ai') return 'AI interview';
   if (s.engine !== 'sim') return 'Typeform';
   return ({ audio_image: 'Audio & Image simulation', image: 'Image simulation', audio: 'Audio simulation' })[s.simMode] || 'Simulation';
 }
@@ -3295,7 +3324,7 @@ function renderAdminSkillsList() {
 	        <td class="px-4 py-3 text-gray-600 text-sm">${skillMethodLabel(s)}</td>
 		        <td class="px-4 py-3 text-sm ${s.category ? 'text-gray-600' : 'text-gray-400'}">${s.category || '—'}</td>
         <td class="px-4 py-3"><span class="${badgeClass}">${skillStatusLabel(s.status)}</span></td>
-        <td class="px-4 py-3 text-sm ${s.threshold == null || s.threshold === '' ? 'text-gray-400' : 'text-gray-600'}">${s.threshold == null || s.threshold === '' ? '—' : s.threshold + '%'}</td>
+        <td class="px-4 py-3 text-sm ${s.engine === 'ai' || s.threshold == null || s.threshold === '' ? 'text-gray-400' : 'text-gray-600'}">${s.engine === 'ai' || s.threshold == null || s.threshold === '' ? '—' : s.threshold + '%'}</td>
         <td class="px-4 py-3 text-gray-600 text-sm whitespace-nowrap">${fmtSkillDate(s.createdAt)}</td>
         <td class="px-4 py-3 text-right whitespace-nowrap relative">
           <button type="button"
@@ -6420,21 +6449,16 @@ function ats1PickCat(val) {
 }
 
 function ats1SelectEngine(type) {
-  const tf = document.getElementById('ats1-card-typeform');
-  const sim = document.getElementById('ats1-card-sim');
-  const tfWrap = document.getElementById('ats1-typeform-wrap');
-  const simWrap = document.getElementById('ats1-sim-mode-wrap');
-  const on = type === 'typeform';
   ats1Engine = type;
   setTimeout(function(){ if (typeof ats1Update === 'function') ats1Update(); }, 0);
-  tf.classList.toggle('is-active', on);
-  sim.classList.toggle('is-active', !on);
-  if (tfWrap) tfWrap.style.display = on ? '' : 'none';
-  if (simWrap) simWrap.style.display = on ? 'none' : '';
-  tf.querySelector('.ats1-engine-title').style.color = on ? '#007460' : '#374151';
-  sim.querySelector('.ats1-engine-title').style.color = on ? '#374151' : '#007460';
-  tf.querySelector('.ats1-eng-icon').setAttribute('stroke', on ? '#007460' : '#6B7280');
-  sim.querySelector('.ats1-eng-icon').setAttribute('stroke', on ? '#6B7280' : '#007460');
+  [['typeform','ats1-card-typeform','ats1-typeform-wrap'],['sim','ats1-card-sim','ats1-sim-mode-wrap'],['ai','ats1-card-ai','ats1-ai-wrap']].forEach(function(x){
+    const on = x[0] === type, card = document.getElementById(x[1]), wrap = document.getElementById(x[2]);
+    if (card){ card.classList.toggle('is-active', on); card.querySelector('.ats1-engine-title').style.color = on ? '#007460' : '#374151'; card.querySelector('.ats1-eng-icon').setAttribute('stroke', on ? '#007460' : '#6B7280'); }
+    if (wrap) wrap.style.display = on ? '' : 'none';
+  });
+  /* AI Interview: no passing threshold (Hallo's recommendation decides pass/fail) */
+  const th = document.getElementById('ats1-threshold-f'); if (th) th.style.display = type === 'ai' ? 'none' : '';
+  if (type === 'ai' && AISX.state === 'idle') aisxLoad();
 }
 function ats1PickSimMode(m) {
   ats1SimMode = m;
@@ -6549,6 +6573,7 @@ function ats1CreateTest() {
   window._ats2Threshold = threshold;
   window._ats2Duration = duration;
   window._ats2Proctor = proctor;
+  if (ats1Engine === 'ai') { skillWithLoading(document.getElementById('ats1-create'), function(){ skillFinish(skillUpsert('Published', false), 'published'); }); return; }
   const isSim = document.getElementById('ats1-card-sim').classList.contains('is-active');
   if (isSim) {
     window._simName = name;
@@ -7928,6 +7953,63 @@ function simProtoRender(){
 }
 
 
+/* ---------- Add Skills Test › AI Interview (Figma "✏️ NEW: AI Interview setup - 2026 Dec", DS "AI Interview panel") ----------
+   Assessment = Hallo getAssessmentBundleTypes (name + ID). Language = Hallo's published list kept in Marketplace (A–Z), no flags. */
+const AISX_ASSESSMENTS = ['AI Coding Interview', 'Customer Support Specialist', 'Data Labeling', 'English Speaking & Writing', 'Sales Roleplay'];
+const AISX_LANGS = ['Arabic','Bengali','Chinese (Mandarin)','Dutch','English (Australia)','English (India)','English (UK)','English (US)','Filipino','French','German','Hindi','Indonesian','Italian','Japanese','Korean','Malay','Polish','Portuguese (Brazil)','Portuguese (Portugal)','Russian','Spanish (Mexico)','Spanish (Spain)','Swahili','Thai','Turkish','Ukrainian','Vietnamese'];
+var AISX = { state:'idle', fail:false, a:'', l:'', touched:{} };
+const AISX_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#007460" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+const AISX_SPIN = '<svg class="aisx-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+function aisxEsc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function aisxLoad(){
+  AISX.state = 'loading'; aisxPaint();
+  setTimeout(function(){ AISX.state = AISX.fail ? 'error' : 'ok'; aisxPaint(); if (typeof ats1Update === 'function') ats1Update(); }, 1200);
+}
+function aisxSetFail(f){ AISX.fail = f; if (f) AISX.a = ''; aisxLoad(); if (typeof atsProtoRender === 'function') atsProtoRender(); }
+function aisxClose(silent){
+  let closed = false;
+  ['a','l'].forEach(function(k){ const m = document.getElementById('aisx-' + k + '-menu'), t = document.getElementById('aisx-' + k + '-trg'); if (m && !m.hidden){ m.hidden = true; t.setAttribute('aria-expanded','false'); AISX.touched[k] = true; closed = true; } });
+  if (closed && !silent){ aisxPaint(); if (typeof ats1Update === 'function') ats1Update(); }
+}
+function aisxToggle(k){
+  if (k === 'a' && AISX.state !== 'ok') return;
+  const m = document.getElementById('aisx-' + k + '-menu'), t = document.getElementById('aisx-' + k + '-trg'), open = m.hidden;
+  aisxClose(true);
+  if (typeof ats1CloseCat === 'function') ats1CloseCat();
+  if (typeof ats1CloseModality === 'function') ats1CloseModality();
+  if (open){ m.hidden = false; t.setAttribute('aria-expanded','true'); const q = document.getElementById('aisx-' + k + '-q'); q.value = ''; aisxRender(k); setTimeout(function(){ q.focus(); }, 0); }
+  aisxPaint();
+}
+function aisxRender(k){
+  const list = k === 'a' ? AISX_ASSESSMENTS : AISX_LANGS, q = (document.getElementById('aisx-' + k + '-q').value || '').trim().toLowerCase();
+  const hits = list.filter(function(x){ return x.toLowerCase().indexOf(q) > -1; });
+  const box = document.getElementById('aisx-' + k + '-opts');
+  box.innerHTML = hits.length ? hits.map(function(x, i){ const on = AISX[k] === x; return '<div class="aisx-opt" role="option" tabindex="0" aria-selected="' + on + '" data-i="' + list.indexOf(x) + '"><span>' + aisxEsc(x) + '</span>' + (on ? AISX_CHECK : '') + '</div>'; }).join('') : '<div class="aisx-none">No ' + (k === 'a' ? 'assessments' : 'languages') + ' found</div>';
+  box.querySelectorAll('.aisx-opt').forEach(function(el){
+    const pick = function(){ aisxPick(k, list[+el.getAttribute('data-i')]); };
+    el.onclick = pick; el.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); } };
+  });
+}
+function aisxPick(k, v){ AISX[k] = v; aisxClose(); }
+function aisxPaint(){
+  const set = function(k, html, ph, err, busy){
+    const val = document.getElementById('aisx-' + k + '-val'), trg = document.getElementById('aisx-' + k + '-trg'), e = document.getElementById('aisx-' + k + '-err');
+    if (!val) return;
+    val.innerHTML = html; val.className = ph ? 'aisx-ph' : ''; val.style.display = 'inline-flex'; val.style.alignItems = 'center'; val.style.gap = '8px';
+    trg.classList.toggle('ats1-is-err', !!err); trg.setAttribute('aria-invalid', err ? 'true' : 'false'); trg.disabled = !!busy;
+    e.hidden = !err; e.innerHTML = err || '';
+  };
+  let aErr = '';
+  if (AISX.state === 'error') aErr = 'We couldn’t get the assessment list from Hallo. <button type="button" class="aisx-retry" onclick="aisxLoad()">Try again</button>';
+  else if (AISX.touched.a && !AISX.a && AISX.state === 'ok') aErr = 'Select an assessment.';
+  const lErr = AISX.touched.l && !AISX.l ? 'Select a language.' : '';
+  set('a', AISX.state === 'loading' ? AISX_SPIN + 'Loading assessments from Hallo…' : (AISX.a ? aisxEsc(AISX.a) : 'Select an assessment'), AISX.state === 'loading' || !AISX.a, aErr, AISX.state === 'loading');
+  set('l', AISX.l ? aisxEsc(AISX.l) : 'Select a language', !AISX.l, lErr, false);
+  const h = document.getElementById('aisx-help'); if (h) h.hidden = !!(aErr || lErr);
+}
+document.addEventListener('click', function(){ aisxClose(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') aisxClose(); });
+
 /* ---------- Add Skills Test: required fields + Create test gating ---------- */
 const ATS1_TOUCHED = {};
 function ats1FieldErr(el){
@@ -7959,8 +8041,9 @@ function ats1Missing(){
   if (!ats1ModalityVal) miss.push('Data modality');
   const fm = document.getElementById('ats1-format'); if (fm && ats1FieldErr(fm)) miss.push('Format');
   if (ats1Engine === 'typeform'){ const u = document.getElementById('ats1-typeform-url'); if (u && !u.value.trim()) miss.push('Typeform form link'); else if (u && !ats1TypeformValid(u.value)) miss.push('a valid Typeform link'); }
+  if (ats1Engine === 'ai'){ if (!AISX.a) miss.push('Assessment'); if (!AISX.l) miss.push('Language'); }
   if (!ats1CatVal) miss.push('Category');
-  ['ats1-threshold', 'ats1-duration'].forEach(function(id, i){ const el = document.getElementById(id); if (el && ats1FieldErr(el)) miss.push(i ? 'Estimated duration' : 'Passing threshold'); });
+  (ats1Engine === 'ai' ? ['ats1-duration'] : ['ats1-threshold', 'ats1-duration']).forEach(function(id){ const el = document.getElementById(id); if (el && ats1FieldErr(el)) miss.push(id === 'ats1-duration' ? 'Estimated duration' : 'Passing threshold'); });
   return miss;
 }
 function ats1Update(){
@@ -7982,30 +8065,34 @@ function ats1SetText(id, v, max){
 }
 function ats1ClearErrors(){
   Object.keys(ATS1_TOUCHED).forEach(function(k){ delete ATS1_TOUCHED[k]; });
-  document.querySelectorAll('#add-test-step1 .ats1-err').forEach(function(p){ p.remove(); });
+  document.querySelectorAll('#add-test-step1 .ats1-err:not([id^="aisx-"])').forEach(function(p){ p.remove(); });
+  AISX.touched = {}; aisxPaint();
   document.querySelectorAll('#add-test-step1 .ats1-is-err').forEach(function(e){ e.classList.remove('ats1-is-err'); e.removeAttribute('aria-invalid'); });
 }
 function ats1IsEmpty(){
-  return ['ats1-name', 'ats1-desc', 'ats1-format'].every(function(id){ const e = document.getElementById(id); return !e || !e.value.trim(); }) && !ats1ModalityVal && !ats1CatVal && !((document.getElementById('ats1-typeform-url') || {}).value || '').trim();
+  return ['ats1-name', 'ats1-desc', 'ats1-format'].every(function(id){ const e = document.getElementById(id); return !e || !e.value.trim(); }) && !ats1ModalityVal && !ats1CatVal && !((document.getElementById('ats1-typeform-url') || {}).value || '').trim() && !AISX.a && !AISX.l;
 }
 function atsProtoSet(on){
   ats1ClearErrors();
   const sim = ats1Engine === 'sim';
   if (on){
-    ats1SetText('ats1-name', document.getElementById('ats1-name').value.trim() || 'Hotel Training', 60);
-    ats1SetText('ats1-desc', document.getElementById('ats1-desc').value.trim() || 'Book a hotel room end to end for a customer, from search to confirmation.', 100);
-    ats1SetText('ats1-format', document.getElementById('ats1-format').value.trim() || (sim ? 'Interactive simulation' : 'Multiple Choice'), 60);
+    const ai = ats1Engine === 'ai';
+    ats1SetText('ats1-name', document.getElementById('ats1-name').value.trim() || (ai ? 'English Speaking & Writing Interview' : 'Hotel Training'), 60);
+    ats1SetText('ats1-desc', document.getElementById('ats1-desc').value.trim() || (ai ? 'Answer spoken and written questions so we can check your English level.' : 'Book a hotel room end to end for a customer, from search to confirmation.'), 100);
+    ats1SetText('ats1-format', document.getElementById('ats1-format').value.trim() || (sim ? 'Interactive simulation' : (ai ? 'AI interview' : 'Multiple Choice')), 60);
     if (!ats1ModalityVal) ats1SetSelect('modality', sim ? 'Multimodal chat' : 'Text');
-    if (!ats1CatVal) ats1SetSelect('cat', 'Customer service');
+    if (!ats1CatVal) ats1SetSelect('cat', ai ? 'Language' : 'Customer service');
     const th = document.getElementById('ats1-threshold'), du = document.getElementById('ats1-duration');
     if (th && ats1FieldErr(th)) th.value = 80;
     if (du && ats1FieldErr(du)) du.value = 20;
     const u = document.getElementById('ats1-typeform-url');
     if (u && !ats1TypeformValid(u.value)){ u.value = 'https://agentsonly.typeform.com/to/vmhsiauO'; ats1ValidateTypeform(); }
+    if (ats1Engine === 'ai'){ AISX.fail = false; AISX.state = 'ok'; if (!AISX.a) AISX.a = 'English Speaking & Writing'; if (!AISX.l) AISX.l = 'English (US)'; aisxPaint(); }
   } else {
     ['ats1-name', 'ats1-desc', 'ats1-format'].forEach(function(id){ ats1SetText(id, '', id === 'ats1-desc' ? 100 : 60); });
     ats1SetSelect('modality', ''); ats1SetSelect('cat', '');
     const u = document.getElementById('ats1-typeform-url'); if (u){ u.value = ''; ats1ValidateTypeform(); }
+    AISX.a = ''; AISX.l = ''; AISX.touched = {}; aisxPaint();
   }
   ats1Update();
 }
@@ -8039,6 +8126,7 @@ function atsProtoRender(){
       '<button type="button" class="' + (empty ? 'is-on' : '') + '" onclick="atsProtoSet(false)" aria-pressed="' + empty + '">Empty</button>' +
       '<button type="button" class="' + (valid ? 'is-on' : '') + '" onclick="atsProtoSet(true)" aria-pressed="' + valid + '">Filled</button>' +
     '</div>' +
+    (ats1Engine === 'ai' ? '<span class="sp-lbl">Hallo list</span><div class="sp-seg" role="group" aria-label="Hallo assessment list"><button type="button" class="' + (AISX.fail ? '' : 'is-on') + '" onclick="aisxSetFail(false)" aria-pressed="' + !AISX.fail + '">Loads</button><button type="button" class="' + (AISX.fail ? 'is-on' : '') + '" onclick="aisxSetFail(true)" aria-pressed="' + AISX.fail + '">Fails</button></div>' : '') +
     '<button type="button" class="sp-reset" onclick="atsProtoReset()">Reset</button>' +
     '<button type="button" class="sp-x" onclick="simProtoToggle()" title="Hide prototype controls" aria-label="Hide prototype controls"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>';
 }
@@ -8383,7 +8471,8 @@ function skillStep1(){
     modality: ats1ModalityVal || '', category: ats1CatVal || '',
     proctored: pr ? pr.value === 'yes' : false,
     stepThreshold: v('ats1-threshold') === '' ? null : parseInt(v('ats1-threshold'), 10), duration: v('ats1-duration') === '' ? null : parseInt(v('ats1-duration'), 10),
-    engine: ats1Engine === 'sim' ? 'sim' : 'typeform', simMode: ats1SimMode || 'audio', typeformUrl: v('ats1-typeform-url')
+    engine: ats1Engine === 'sim' ? 'sim' : (ats1Engine === 'ai' ? 'ai' : 'typeform'), simMode: ats1SimMode || 'audio', typeformUrl: ats1Engine === 'ai' ? '' : v('ats1-typeform-url'),
+    aiAssessment: ats1Engine === 'ai' ? AISX.a : '', aiLanguage: ats1Engine === 'ai' ? AISX.l : ''
   };
 }
 function simSnapshot(){
@@ -8395,7 +8484,7 @@ function skillUpsert(status, fromWizard){
   const f = skillStep1(), isSim = f.engine === 'sim';
   const passRate = isSim && fromWizard ? simPassVal() : '';
   const rec = Object.assign({}, prev || {}, f, {
-    id: prev ? prev.id : (isSim ? 'sim-' : 'ats-') + Date.now(),
+    id: prev ? prev.id : (isSim ? 'sim-' : (f.engine === 'ai' ? 'ai-' : 'ats-')) + Date.now(),
     name: f.name, category: f.category, format: f.format, /* empty fields stay empty (Mai 11 Nov): table shows 'Untitled test' / '—' */
     threshold: isSim && fromWizard && passRate !== '' ? Number(passRate) : (isSim && prev && prev.sim ? prev.threshold : f.stepThreshold),
     status: status,
@@ -8478,7 +8567,8 @@ function skillEdit(id){
   document.querySelectorAll('input[name="ats1-proctor"]').forEach(function(r){ r.checked = rec.proctored ? r.value === 'yes' : r.value === 'no'; });
   const th = document.getElementById('ats1-threshold'); if (th) th.value = rec.stepThreshold !== undefined ? (rec.stepThreshold == null ? '' : rec.stepThreshold) : (rec.threshold == null ? 80 : rec.threshold);
   const du = document.getElementById('ats1-duration'); if (du) du.value = rec.duration === null ? '' : (rec.duration || 20);
-  ats1SelectEngine(rec.engine === 'sim' ? 'sim' : 'typeform');
+  if (rec.engine === 'ai'){ AISX.a = rec.aiAssessment || ''; AISX.l = rec.aiLanguage || ''; AISX.state = 'ok'; AISX.touched = {}; }
+  ats1SelectEngine(rec.engine === 'sim' ? 'sim' : (rec.engine === 'ai' ? 'ai' : 'typeform')); aisxPaint();
   if (rec.engine === 'sim') ats1PickSimMode(rec.simMode || 'audio');
   const u = document.getElementById('ats1-typeform-url'); if (u){ u.value = rec.typeformUrl || ''; ats1ValidateTypeform(); }
   ats1ClearErrors(); ats1Update(); skillHeadings();
@@ -8580,7 +8670,7 @@ function skillTfChrome(){
   box.style.display = rec ? '' : 'none';
 }
 function skillDetailsHTML(rec){
-  const method = rec.engine === 'sim' ? (SIM_MODE_LABEL[rec.simMode] || 'Simulation') : 'Typeform';
+  const method = rec.engine === 'sim' ? (SIM_MODE_LABEL[rec.simMode] || 'Simulation') : (rec.engine === 'ai' ? 'AI interview' : 'Typeform');
   const rows = [
     ['Test name', rec.name], ['Status', '<span class="sk-st is-' + (rec.status === 'Published' ? 'pub' : 'draft') + '">' + simEsc(skillStatusLabel(rec.status)) + '</span>', true],
     ['Description', rec.description || '—'], ['Data Modality / Task Type', rec.modality || (typeof inferSkillModality === 'function' ? inferSkillModality(rec) : '') || '—'],
@@ -8588,7 +8678,8 @@ function skillDetailsHTML(rec){
     ['Category', rec.category || '—'],  /* Proctoring row hidden — proctoring postponed (PO, 2026-10-28) */
     ['Passing threshold', (rec.stepThreshold != null ? rec.stepThreshold : (rec.threshold != null ? rec.threshold : 80)) + '%'], ['Estimated duration', (rec.duration || 20) + ' min']
   ];
-  if (rec.engine !== 'sim') rows.push(['Typeform form link', rec.typeformUrl ? '<a href="' + simEsc(rec.typeformUrl) + '" target="_blank" rel="noopener">' + simEsc(rec.typeformUrl) + '</a>' : '—', true]);
+  if (rec.engine === 'ai'){ rows.splice(rows.length - 2, 1); rows.push(['Hallo assessment', rec.aiAssessment || '—'], ['Language', rec.aiLanguage || '—']); }
+  else if (rec.engine !== 'sim') rows.push(['Typeform form link', rec.typeformUrl ? '<a href="' + simEsc(rec.typeformUrl) + '" target="_blank" rel="noopener">' + simEsc(rec.typeformUrl) + '</a>' : '—', true]);
   return '<div class="sk-details"><div class="sum-h">Test details</div><div class="sk-grid">' +
     rows.map(function(r){ return '<div class="sk-item"><div class="sk-l">' + r[0] + '</div><div class="sk-v">' + (r[2] ? r[1] : simEsc(r[1])) + '</div></div>'; }).join('') +
     '</div></div>' + (rec.engine === 'sim' ? '<div class="sum-hr"></div>' : '');
@@ -9948,6 +10039,21 @@ textarea.is-err:focus,input.is-err:focus{box-shadow:0 0 0 4px rgba(240,68,56,.12
 .sim-req-err{color:#D92D20}
 #sim-card #sim-footer{padding-bottom:calc(20px + var(--sim-strip-h,0px)) !important}
 .ats1-err{font-size:12px;color:#D92D20;margin:6px 0 0;line-height:1.4}
+.aisx-l{display:block;font-size:14px;font-weight:500;color:#374151;margin-bottom:6px;line-height:20px}
+.aisx-trg{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;padding:8px 12px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-size:14px;color:#111827;text-align:left;cursor:pointer;transition:border-color .12s,box-shadow .12s}
+.aisx-trg[aria-expanded="true"]{border-color:#5FCEB1;box-shadow:0 0 0 4px rgba(95,206,177,.30)}
+.aisx-trg.ats1-is-err{border-color:#FDA29B!important}
+.aisx-trg[disabled]{cursor:progress}
+.aisx-ph{color:#6B7280}
+.aisx-menu{position:absolute;top:calc(100% + 4px);left:0;width:100%;background:#fff;border:1px solid #E5E7EB;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.08);z-index:45;overflow:hidden}
+.aisx-opts{max-height:220px;overflow-y:auto;padding:4px 0}
+.aisx-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;font-size:13.5px;color:#111827;cursor:pointer}
+.aisx-opt:hover,.aisx-opt:focus-visible{background:#F3F4F6;outline:none}
+.aisx-none{padding:10px 14px;font-size:13px;color:#6B7280}
+.aisx-spin{animation:aisxspin .8s linear infinite;flex-shrink:0}
+@keyframes aisxspin{to{transform:rotate(360deg)}}
+.aisx-retry{background:none;border:0;padding:0;color:#D92D20;text-decoration:underline;font:inherit;cursor:pointer}
+
 .ats1-is-err{border-color:#FDA29B !important}
 .ats1-is-err:focus,.ats1-is-err:focus-visible{box-shadow:0 0 0 4px rgba(240,68,56,.12) !important}
 #add-test-step1{padding-bottom:var(--sim-strip-h,0px)}
@@ -12025,6 +12131,7 @@ function invToast(title, desc){
 .aiv-reason{font-size:13px;color:#4B5563;max-width:520px}
 .aiv-reason span{color:#9CA3AF}
 .aiv-hd2{cursor:default}
+.apiv-th-help{display:inline-flex;align-items:center;gap:6px}
 .aiv-info{position:relative;display:inline-flex;color:#9CA3AF;cursor:help;outline:none}
 .aiv-info:hover,.aiv-info:focus-visible{color:#6B7280}
 .aiv-tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:300px;background:#111827;color:#fff;font-size:12px;line-height:18px;font-weight:400;padding:8px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(16,24,40,.18);opacity:0;visibility:hidden;transition:opacity .12s;z-index:20;pointer-events:none;text-align:left}
@@ -12899,6 +13006,16 @@ body.rm-on #rm-proto{display:block}
 .apiv-row .nm{font-weight:500;color:#030712}
 .apiv-sc{color:#030712;white-space:nowrap}
 .apiv-mut{display:block;font-size:13px;color:#6B7280;margin-top:2px}
+.apiv-att{display:flex;gap:4px;margin-top:14px}   /* DS Tabs · Size=sm, Type=Button (Figma R2/R3) */
+.apiv-att button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:14px;font-weight:500;color:#374151;cursor:pointer}
+.apiv-att button:hover{background:#F9FAFB}
+.apiv-att button.on{background:#E9FEF9;color:#007460}
+.apiv-att button:focus-visible{outline:2px solid #5FCEB1;outline-offset:1px}
+.apiv-alert-n{display:flex;gap:12px;align-items:flex-start;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:12px 16px;margin:0 0 16px;color:#374151}
+.apiv-alert-n svg{flex-shrink:0;margin-top:2px}
+.apiv-alert-n b{display:block;font-size:14px;font-weight:500;color:#111827}
+.apiv-alert-n span{display:block;font-size:14px;color:#4B5563;margin-top:2px}
+
 .apiv-sortb{display:inline-flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:500;color:#6B7280;font-family:var(--font-sans);padding:0}
 .apiv-sortb span{display:inline-flex;flex-direction:column;gap:1px}
 /* Integrity badge: No signals = Default (teal), Moderate/Strong = Warning, Critical = Destructive */
@@ -12923,6 +13040,9 @@ body.rm-on #rm-proto{display:block}
 .apiv-alert-d{display:flex;flex-direction:column;gap:2px;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:14px;line-height:20px;color:#B91C1C}
 .apiv-alert-d b{font-weight:600}
 .apiv-ns{font-size:14px;font-weight:500;color:#6B7280}
+.apiv-dis-wrap{position:relative;display:inline-flex;cursor:not-allowed;outline:none}
+.apiv-dis-tip{position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:#030712;color:#fff;font-size:12px;line-height:16px;padding:6px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
+.apiv-dis-wrap:hover .apiv-dis-tip,.apiv-dis-wrap:focus .apiv-dis-tip{opacity:1}
 .apiv-nomatch img{width:120px;height:120px;margin-bottom:8px}
 .apiv-nomatch h3{font-weight:500}
 @keyframes apivsh{0%{background-position:100% 50%}100%{background-position:0 50%}}
@@ -13003,6 +13123,8 @@ function apivIntBadge(k, title){ return '<span class="apiv-int is-' + k + '">' +
 
 /* ---- fixtures (one agent's Hallo results) ---- */
 const APIV_DATA = [
+  /* 2 Dec: after a retake admins see only the registered (latest) attempt — Mai changed her mind on showing both */
+  { id:'eng', name:'English Proficiency', types:['Speaking','Writing'], lang:'English (US)', code:'EN', cat:'Language', status:'done', kind:'lang', date:'12/02/2026', dur:'31:05', speak:7.6, write:7.1, int:15, rec:'hire', link:true, hid:'7KQ2Lm8Pw3Ys5Tx1P9xa' },
   { id:'sales', name:'Sales Roleplay', types:['Roleplay'], lang:'English (US)', cat:'Sales', status:'progress', started:'12/01/2026', part:'Roleplay', pct:30, date:null, int:null, link:false, hid:'28T8mQv3Lk9wXr4Bp7Zne7' },
   { id:'tech', name:'Technical Support', types:['Video interview'], lang:'English (US)', cat:'Technical support', status:'video', started:'11/29/2026', date:null, int:null, link:true, hid:'28T8Hd2NwYc6Fq8Tj3Zne7' },
   { id:'ru', name:'Russian – Writing', types:['Writing'], lang:'Russian', code:'RU', cat:'Language', status:'done', kind:'lang', date:'11/26/2026', dur:'14:32', write:9.0, int:12, rec:'premium', link:true, hid:'28T8Rw5Ze2Kp9Lm4Xs1Zne7' },
@@ -13052,7 +13174,7 @@ function apivRenderTab(){
   box.innerHTML = '<div class="apiv-box">' +
     '<div class="apiv-bar"><div class="apiv-search">' + APIV_SEARCH + '<input type="text" id="apiv-q" placeholder="Search by assessment name" aria-label="Search by assessment name" value="' + aivEsc(APIV.q) + '"' + (dis ? ' disabled' : '') + ' oninput="APIV.q=this.value;apivRenderRows();this.nextElementSibling.hidden=!this.value">' + (APIV.q ? APIV_QX : APIV_QX.replace('<button ', '<button hidden ')) + '</div>' +
     '<div class="apiv-filters" id="apiv-filters"></div></div>' +
-    '<div id="apiv-body" style="overflow:hidden;border-radius:0 0 8px 8px"></div></div>';
+    '<div id="apiv-body" style="border-radius:0 0 8px 8px"></div></div>';
   apivRenderFilters(); apivRenderRows();
 }
 function apivRenderFilters(){
@@ -13093,12 +13215,14 @@ function apivScoreCell(r){
   if (r.status === 'pending') return '<span class="apiv-sc">Score pending</span><span class="apiv-mut">Hallo is still scoring</span>';
   if (r.status === 'ended') return '<span class="apiv-sc">A1 (0)</span><span class="apiv-mut">Disqualified · cheating detected</span>';   /* Hallo still returns a score when it disqualifies */   /* Hallo ended the assessment (cheating) — no score */
   const v = apivOverall(r);
-  return '<span class="apiv-sc">' + (r.kind === 'lang' ? aivLvl(v) + ' (' + v.toFixed(1) + ')' : v.toFixed(1) + '/10') + '</span>';
+  const att = r.attempts ? '<span class="apiv-mut">Retake · Attempt ' + r.attempts.length + ' of 2</span>' : '';   /* table always shows the latest attempt */
+  const lt = r.attempts ? r.attempts[0] : null, v2 = lt ? (r.kind === 'lang' ? Math.round((lt.speak + lt.write) / 2 * 10) / 10 : lt.ai) : v;
+  return '<span class="apiv-sc">' + (r.kind === 'lang' ? aivLvl(v2) + ' (' + v2.toFixed(1) + ')' : v2.toFixed(1) + '/10') + '</span>' + att;
 }
 function apivRenderRows(){
   const body = document.getElementById('apiv-body'); if (!body) return;
   const up = APIV.sort === 'asc';
-  const head = '<table class="apiv-tb"><thead><tr><th>Assessment</th><th>Overall score</th><th>Integrity</th><th aria-sort="' + (up ? 'ascending' : 'descending') + '"><button type="button" class="apiv-sortb" onclick="apivSortDate()"' + (APIV.tab !== 'ok' ? ' disabled' : '') + '>Date completed<span>' +
+  const head = '<table class="apiv-tb"><thead><tr><th>Assessment</th><th><span class="apiv-th-help">Overall score' + apivScorePop() + '</span></th><th>Integrity</th><th aria-sort="' + (up ? 'ascending' : 'descending') + '"><button type="button" class="apiv-sortb" onclick="apivSortDate()"' + (APIV.tab !== 'ok' ? ' disabled' : '') + '>Date completed<span>' +
     '<svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M4 0L7.5 5H0.5L4 0Z" fill="' + (up ? '#374151' : '#9CA3AF') + '"/></svg><svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M4 5L0.5 0H7.5L4 5Z" fill="' + (up ? '#9CA3AF' : '#374151') + '"/></svg></span></button></th></tr></thead><tbody>';
   if (APIV.tab === 'loading'){
     body.innerHTML = head + [0,1,2,3,4].map(function(i){ return '<tr><td><span class="apiv-skl" style="width:' + [180,150,200,140,170][i] + 'px"></span></td><td><span class="apiv-skl" style="width:70px"></span></td><td><span class="apiv-skl" style="width:96px;height:20px;border-radius:999px"></span></td><td><span class="apiv-skl" style="width:84px"></span></td></tr>'; }).join('') + '</tbody></table>';
@@ -13133,8 +13257,10 @@ function apivRenderRows(){
 function apivRetryTab(){ APIV.tab = 'loading'; apivRenderTab(); apivSyncProto(); setTimeout(function(){ if (APIV.tab === 'loading'){ APIV.tab = 'ok'; apivRenderTab(); apivSyncProto(); } }, 1200); }
 
 /* ---------- result page ---------- */
+function apivAttReset(r){ const a = r.attempts[0]; r.att = 0; ['date','dur','speak','write','int','rec','hid'].forEach(function(k){ r[k] = a[k]; }); }
 function apivOpen(id){
   const r = APIV_DATA.find(function(x){ return x.id === id; }); if (!r) return;
+  if (r.attempts && r.att){ apivAttReset(r); }
   APIV.cur = r; APIV.res = 'ok'; APIV.secs = { 'apiv-integ':true, 'apiv-sys':true }; APIV.playing = null; APIV.tr = {}; APIV.crit = {};
   APIV.open = null;
   apivRenderResult(); go('agent-aiv-result');
@@ -13154,6 +13280,21 @@ function apivCrumb(r){
     a + 'role="link" tabindex="0" onclick="apivBackToProfile()" onkeydown="if(event.key===\'Enter\')apivBackToProfile()">Agent Profile</span>' + APIV_CHEV_R +
     '<span style="font-size:14px;font-weight:500;color:#030712" aria-current="page">' + aivEsc(r.name) + '</span></nav>';
 }
+function apivScorePop(){
+  const rows=[['B2 (7.9) · 7.8/10','Completed. Language interviews show the CEFR level + score; other interviews show a score out of 10.'],
+    ['In progress','The agent started the interview in Hallo but hasn’t finished. Hallo lets them continue where they left off.'],
+    ['Video interview requested','The agent asked for a live video interview. Waiting for the agent to join.'],
+    ['Score pending','The agent finished. Hallo is still scoring the interview (usually under a minute).'],
+    ['A1 (0) · Disqualified','Hallo detected cheating. The score is still shown but can’t be trusted.']];
+  return apivPop('apiv-tip-score','Overall score statuses','<p class="aiv-pop-p">What the Overall score column shows for each AI interview. These statuses are set by Marketplace from Hallo’s data.</p><div class="apiv-band">Overall score statuses</div><table class="aiv-pop-tb is-sig"><thead><tr><th>Shown as</th><th>Meaning</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</tbody></table>','l');
+}
+function apivRecPop(){
+  const rows=[['Premium','Top performer. Hallo recommends hiring this agent with priority.'],
+    ['Hire','Hallo recommends hiring this agent.'],
+    ['Don’t hire','Hallo doesn’t recommend hiring (for example, failed language parts or low scores). The agent can retake the interview once.'],
+    ['Disqualified','Hallo detected cheating. The score is still shown but can’t be trusted.']];
+  return apivPop('apiv-tip-rec','Hallo recommendation','<p class="aiv-pop-p">Hallo’s hiring recommendation for this interview. It comes from Hallo and can’t be changed in Marketplace.</p><div class="apiv-band">Hallo recommendation</div><table class="aiv-pop-tb is-sig"><thead><tr><th>Recommendation</th><th>Meaning</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</tbody></table>','l');
+}
 function apivPop(id, label, html, side){ return '<span class="aiv-info apiv-help" tabindex="0" role="button" aria-label="' + label + '" aria-describedby="' + id + '" onclick="event.stopPropagation()">' + APIV_HELP + '<span class="aiv-pop' + (side ? ' is-' + side : '') + '" role="tooltip" id="' + id + '">' + html + '</span></span>'; }
 function apivCefrPop(id){ return apivPop(id, 'CEFR scale', '<div class="aiv-pop-t">CEFR scale</div><table class="aiv-pop-tb"><thead><tr><th>CEFR</th><th>Score</th></tr></thead><tbody>' + AIV_CEFR.map(function(c){ return '<tr><td>' + c[0] + '</td><td>' + c[1] + '</td></tr>'; }).join('') + '</tbody></table>', 'r'); }
 function apivPassTag(v){ const ok = v >= AIV_PASS; return '<span class="apiv-pass' + (ok ? '' : ' no') + '"><span class="aiv-pf ' + (ok ? 'ok' : 'no') + '" aria-hidden="true">' + (ok ? AIV_TICK : AIV_X) + '</span>' + (ok ? 'Pass' : 'Fail') + '</span>'; }
@@ -13168,9 +13309,24 @@ function apivHeader(r, rightBadge){
   const when = (r.status === 'progress' || r.status === 'video') ? 'Started ' + r.started : 'Completed ' + r.date + (r.dur ? ' · ' + r.dur : '');
   return '<div class="aiv-card"><div class="aiv-top" style="padding-bottom:16px"><div style="min-width:0"><h1>' + aivEsc(r.name) + '</h1>' +
     '<div class="apiv-hd-line">' + apivMeta(r) + '</div>' +
-    '<div class="apiv-hd-meta">' + when + ' · <span class="aiv-id" title="Hallo ID: ' + r.hid + '">Hallo ID ' + r.hid.slice(0, 4) + '…' + r.hid.slice(-4) + '<button type="button" class="aiv-copy" onclick="apivCopyId()" aria-label="Copy Hallo ID" title="Copy Hallo ID">' + AIV_IC.copy + '</button></span></div></div>' +
-    (r.link ? '<a href="https://app.hallo.ai/dashboard/assessments/' + r.hid + '" target="_blank" rel="noopener" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '">Open in Hallo' + APIV_EXT + '</a>' : '') + '</div>' +
-    '<div class="apiv-rec">' + rightBadge + '</div></div>';
+    '<div class="apiv-hd-meta">' + when + ' · <span class="aiv-id" title="Hallo ID: ' + r.hid + '">Hallo ID ' + r.hid.slice(0, 4) + '…' + r.hid.slice(-4) + '<button type="button" class="aiv-copy" onclick="apivCopyId()" aria-label="Copy Hallo ID" title="Copy Hallo ID">' + AIV_IC.copy + '</button></span></div>' + apivAttSw(r) + '</div>' +
+    ((r.status === 'done' || r.status === 'ended')   /* Hallo's dashboardUrl only exists once the result is completed */
+      ? '<a href="https://app.hallo.ai/dashboard/assessments/' + r.hid + '" target="_blank" rel="noopener" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '">Open in Hallo' + APIV_EXT + '</a>'
+      : '<span class="apiv-dis-wrap" tabindex="0" aria-describedby="apiv-dis-tip"><button type="button" disabled aria-disabled="true" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '" style="opacity:.5;pointer-events:none">Open in Hallo' + APIV_EXT + '</button><span class="apiv-dis-tip" id="apiv-dis-tip" role="tooltip">Available once the interview is completed in Hallo</span></span>') + '</div>' +
+    '<div class="apiv-rec">' + rightBadge + '</div></div>' +
+    (r.attempts && r.att > 0 ? '<div class="apiv-alert-n" role="status">' + APIV_RETAKE_IC + '<div><b>This is an earlier attempt</b><span>' + aivEsc((APIV.agent && APIV.agent.name ? APIV.agent.name.split(' ')[0] : 'The agent')) + ' retook this interview on ' + r.attempts[0].date + '. Their profile, Skills Center and the AI interviews table show attempt ' + r.attempts.length + '.</span></div></div>' : '');
+}
+const APIV_RETAKE_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
+/* Attempt switcher (ours): only when the agent retook the interview; opens on the latest attempt */
+function apivAttSw(r){
+  if (!r.attempts) return '';
+  return '<div class="apiv-att" role="tablist" aria-label="Attempts">' + r.attempts.map(function(a, i){ const on = r.att === i;
+    return '<button type="button" role="tab" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '" onclick="apivAtt(' + i + ')">Attempt ' + (r.attempts.length - i) + ' · ' + a.date + (i === 0 ? ' (latest)' : '') + '</button>'; }).join('') + '</div>';
+}
+function apivAtt(i){
+  const r = APIV.cur; if (!r || !r.attempts || r.att === i) return;
+  const a = r.attempts[i]; r.att = i; ['date','dur','speak','write','int','rec','hid'].forEach(function(k){ r[k] = a[k]; });
+  APIV.secs = { 'apiv-integ':true, 'apiv-sys':true }; APIV.tr = {}; APIV.crit = {}; apivRenderResult();
 }
 function apivCopyId(){ const id = APIV.cur && APIV.cur.hid; try { navigator.clipboard.writeText(id).catch(function(){}); } catch (e) {} showToast('Hallo ID copied'); }
 
@@ -13306,7 +13462,7 @@ function apivRenderResult(){
   }
   if (r.status === 'ended'){   /* Hallo disqualified (cheating detected): no score, but integrity + diagnostics stay (like Hallo) */
     h += '<div class="apiv-alert-d" role="alert"><b>Cheating detected</b><span>Hallo detected signs of cheating during this assessment, so it was disqualified. The score below may not reflect the agent’s real ability.</span></div>' +
-      apivHeader(r, '<span class="lbl">Hallo recommendation</span><span class="aiv-badge is-rejected">Disqualified</span>') +
+      apivHeader(r, '<span class="lbl apiv-th-help">Hallo recommendation' + apivRecPop() + '</span><span class="aiv-badge is-rejected">Disqualified</span>') +
       r.types.map(function(t, i){   /* Disqualified still has a score in Hallo (here A1 (0)); same layout as a scored part, empty blocks left as Hallo shows them */
         const body = '<div class="aiv-ovs"><div class="l"><div class="aiv-bar"><i style="width:0%"></i></div><div class="d">' + r.date + '</div></div>' +
             '<div class="r"><div class="k">Overall score</div><div class="aiv-big">A1 <span style="font-size:14px;color:#6B7280;font-weight:400">(0)</span></div></div></div>' +
@@ -13320,7 +13476,7 @@ function apivRenderResult(){
     el.innerHTML = h; return;
   }
   if (r.status !== 'done'){ el.innerHTML = h + apivStatusPage(r); return; }
-  h += apivHeader(r, '<span class="lbl">Hallo recommendation</span>' + aivRecBadge(r.rec));
+  h += apivHeader(r, '<span class="lbl apiv-th-help">Hallo recommendation' + apivRecPop() + '</span>' + aivRecBadge(r.rec));
   if (r.kind === 'lang'){
     const ov = apivOverall(r);
     h += '<div class="aiv-card"><div class="hd"><h2>Overall Language CEFR Score (' + r.code + ')</h2><div class="aiv-big" style="display:inline-flex;align-items:center;gap:6px">' + aivScore(ov) + apivCefrPop('apiv-ov-tip') + '</div></div></div>';
