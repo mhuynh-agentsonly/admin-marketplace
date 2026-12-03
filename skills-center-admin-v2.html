@@ -13317,7 +13317,7 @@ function apivScorePop(){
   const rows=[['B2 (7.9) · 7.8/10','Completed. Language interviews show the CEFR level + score; other interviews show a score out of 10.'],
     ['Video interview requested','The agent asked for a live video interview. Waiting for the agent to join.'],
     ['Score pending','The agent finished. Hallo is still scoring the interview (usually under a minute).'],
-    ['Ended for cheating','Hallo ended the interview because of proctoring warnings. No score; the agent can start it again from Skills Center.']];
+    ['Ended for cheating','Hallo ended the interview because of proctoring warnings. No score; the agent can retake it once.']];
   return apivPop('apiv-tip-score','Overall score statuses','<p class="aiv-pop-p">What the Overall score column shows for each AI interview. These statuses are set by Marketplace from Hallo’s data.</p><div class="apiv-band">Overall score statuses</div><table class="aiv-pop-tb is-sig"><thead><tr><th>Shown as</th><th>Meaning</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</tbody></table>','l');
 }
 function apivRecPop(){
@@ -13467,7 +13467,7 @@ function apivSysSec(r){
 function apivStatusPage(r){
   const first = APIV.agent ? APIV.agent.name.split(' ')[0] : 'The agent';
   const S = { pending:['Score pending', APIV_HOURGLASS, 'Score pending', 'Hallo is still scoring this interview. Results show here when scoring is done.'],
-    ended:['Ended for cheating', APIV_BAN, 'Ended for cheating · No score', 'Hallo ended this interview because of proctoring warnings, so there’s no score. ' + first + ' can start it again from Skills Center.'],
+    ended:['Ended for cheating', APIV_BAN, 'Ended for cheating · No score', 'Hallo ended this interview because of proctoring warnings, so there’s no score. ' + first + ' can retake it once.'],
     video:['Video interview requested', APIV_VIDEO, 'Waiting for the video interview', 'Hallo asked ' + first + ' to join a video interview. Results show here after it’s done.'] }[r.status];
   return apivHeader(r, '') +
     '<div class="aiv-card aiv-wait"><div class="ic">' + S[1] + '</div><h2>' + S[2] + '</h2><p>' + aivEsc(S[3]) + '</p>' +
