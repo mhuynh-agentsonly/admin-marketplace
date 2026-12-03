@@ -13250,7 +13250,7 @@ function apivScoreCell(r){
   const v = apivOverall(r);
   const att = r.attempts ? '<span class="apiv-mut">Retake · Attempt ' + r.attempts.length + ' of 2</span>' : '';   /* table always shows the latest attempt */
   const lt = r.attempts ? r.attempts[0] : null, v2 = lt ? (r.kind === 'lang' ? Math.round((lt.speak + lt.write) / 2 * 10) / 10 : lt.ai) : v;
-  return '<span class="apiv-sc">' + (r.kind === 'lang' ? aivLvl(v2) + ' (' + v2.toFixed(1) + ')' : v2.toFixed(1) + '/10') + '</span>' + att;
+  return '<span class="apiv-sc">' + (v2.toFixed(1) + '/10' + (r.kind === 'lang' ? ' · ' + aivLvl(v2) : '')) + '</span>' + att;
 }
 function apivRenderRows(){
   const body = document.getElementById('apiv-body'); if (!body) return;
@@ -13314,7 +13314,7 @@ function apivCrumb(r){
     '<span style="font-size:14px;font-weight:500;color:#030712" aria-current="page">' + aivEsc(r.name) + '</span></nav>';
 }
 function apivScorePop(){
-  const rows=[['B2 (7.9) · 7.8/10','Completed. Language interviews show the CEFR level + score; other interviews show a score out of 10.'],
+  const rows=[['7.9/10 · B2','Completed. Language interviews show the score out of 10 + CEFR level; other interviews show a score out of 10.'],
     ['Video interview requested','The agent asked for a live video interview. Waiting for the agent to join.'],
     ['Score pending','The agent finished. Hallo is still scoring the interview (usually under a minute).'],
     ['Ended for cheating','Hallo ended the interview because of proctoring warnings. No score; the agent can retake it once.']];
