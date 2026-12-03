@@ -12685,7 +12685,7 @@ function aivRenderDetail(){
     '<div class="aiv-qh"><span>Speaking assessment questions</span><span>Response</span></div>' + AIV_SPEAK_Q.map(function(q, i){ const on = AIV.playing === 's' + i; return '<div class="aiv-q"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(q) + '</div><button type="button" aria-pressed="' + on + '" class="aiv-play ' + DS.btnBase + ' ' + DS.btnSecondary + ' size-9' + (on ? ' on' : '') + '" onclick="aivPlay(\'s' + i + '\')" aria-label="' + (on ? 'Pause' : 'Play') + ' response ' + (i + 1) + '" title="' + (on ? 'Pause' : 'Play response') + '">' + (on ? AIV_IC.pause : AIV_IC.play) + '</button></div>'; }).join(''),
     AIV_SPEAK_FB);
   if (!aivIsOther(r)) h += aivLangSec('aiv-write', 'Writing', wAvg, write, r, day,
-    '<div class="aiv-qh"><span>Writing assessment questions</span></div>' + AIV_WRITE_Q.map(function(w, i){ return '<div class="aiv-q" style="display:block"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(w.q) + '</div><div class="aiv-ans">' + aivEsc(w.a) + '</div><div class="aiv-wc">' + w.w + ' words</div></div>'; }).join(''),
+    '<div class="aiv-qh"><span>Writing assessment questions</span></div>' + AIV_WRITE_Q.map(function(w, i){ return '<div class="aiv-q" style="display:block"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(w.q) + '</div><div class="apiv-quote">' + aivEsc(w.a) + '</div><div class="aiv-wc">' + w.w + ' words</div></div>'; }).join(''),
     AIV_WRITE_FB);
   /* integrity */
   const ov = r.override;
@@ -12986,7 +12986,19 @@ body.rm-on #rm-proto{display:block}
 .apiv-ms{position:relative}
 .apiv-ms .aiv-ms-t{min-height:36px}
 .apiv-ms .aiv-ms-t[aria-disabled="true"]{background:#F9FAFB;cursor:not-allowed;pointer-events:none}
-.apiv-ms .aiv-ms-ph{color:#6B7280}
+.apiv-ms .aiv-ms-ph{color:#030712}   /* 3 Dec: label-less filters, default "All …" in foreground */
+.apiv-flagcol{width:48px;min-width:48px;padding-left:8px!important;padding-right:8px!important;text-align:center}
+.apiv-flag{position:relative;display:inline-flex;align-items:center;cursor:help;outline:none}
+.apiv-flag .apiv-flag-tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#030712;color:#fff;font-size:12px;line-height:16px;padding:6px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
+.apiv-flag:hover .apiv-flag-tip,.apiv-flag:focus .apiv-flag-tip{opacity:1}
+/* 3 Dec: answers as quotes + 760px reading width */
+.apiv-quote{background:#F9FAFB;border-left:3px solid #9CA3AF;border-radius:0 8px 8px 0;padding:12px 16px;margin-top:8px;font-size:14px;line-height:22px;color:#374151;white-space:pre-line;max-width:760px;box-sizing:border-box}
+#apiv-detail .aiv-q > div:first-child,#apiv-detail .aiv-sum-p,#apiv-detail .aiv-fb,#apiv-detail .apiv-crit-fb,#apiv-detail .aiv-cr .bd > div,#apiv-detail .aiv-cr-q .t,#apiv-detail .aiv-qz .q,#apiv-detail .apiv-note{max-width:760px}
+.apiv-sig-g{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.apiv-sig-g h3{margin:0 0 8px;font-size:14px;font-weight:600;color:#111827}
+.apiv-sig-r{display:flex;justify-content:space-between;gap:16px;padding:6px 0;font-size:14px;color:#6B7280}
+.apiv-sig-r b{color:#111827;font-weight:500}
+.apiv-sig-n{border-top:1px solid #E5E7EB;margin-top:12px;padding-top:12px}
 .apiv-ms-dd{position:absolute;top:calc(100% + 4px);right:0;z-index:50;min-width:240px;background:#fff;border-radius:8px;border:1px solid #E5E7EB;box-shadow:0 8px 24px -4px rgba(0,0,0,.12),0 4px 8px -4px rgba(0,0,0,.07);overflow:hidden}
 .apiv-ms-s{position:relative;padding:8px;border-bottom:1px solid #E5E7EB}
 .apiv-ms-s svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);pointer-events:none}
@@ -13126,7 +13138,7 @@ function apivIntBadge(k, title){ return '<span class="apiv-int is-' + k + '">' +
 const APIV_DATA = [
   /* 2 Dec: after a retake admins see only the registered (latest) attempt — Mai changed her mind on showing both */
   { id:'eng', htype:'Speaking & Writing', name:'English Proficiency', types:['Speaking','Writing'], lang:'English (US)', code:'EN', cat:'Language', status:'done', kind:'lang', date:'12/02/2026', dur:'31:05', speak:7.6, write:7.1, int:15, rec:'hire', link:true, hid:'7KQ2Lm8Pw3Ys5Tx1P9xa' },
-  { id:'sales', htype:'Standalone Interview (Sales)', name:'Sales Roleplay', types:['Roleplay'], lang:'English (US)', cat:'Sales', status:'progress', started:'12/01/2026', part:'Roleplay', pct:30, date:null, int:null, link:false, hid:'28T8mQv3Lk9wXr4Bp7Zne7' },
+  /* 3 Dec: no pause/resume (Ops) — no "In progress" rows */
   { id:'tech', htype:'Standalone Interview (TechSupport)', name:'Technical Support', types:['Video interview'], lang:'English (US)', cat:'Technical support', status:'video', started:'11/29/2026', date:null, int:null, link:true, hid:'28T8Hd2NwYc6Fq8Tj3Zne7' },
   { id:'ru', htype:'Writing', name:'Russian – Writing', types:['Writing'], lang:'Russian', code:'RU', cat:'Language', status:'done', kind:'lang', date:'11/26/2026', dur:'14:32', write:9.0, int:12, rec:'premium', link:true, hid:'28T8Rw5Ze2Kp9Lm4Xs1Zne7' },
   { id:'vi', htype:'Speaking + Writing', name:'Speaking + Writing (Vietnamese)', types:['Speaking','Writing'], lang:'Vietnamese', code:'VI', cat:'Language', status:'done', kind:'lang', date:'11/14/2026', dur:'27:48', speak:9.5, write:9.7, int:18, rec:'premium', link:true, hid:'28T8Vn7Qa3Hs5Dk2Wc8Zne7', fbLang:'vi' },
@@ -13136,6 +13148,25 @@ const APIV_DATA = [
   { id:'code', htype:'Coding', name:'Coding', types:['Coding'], lang:'English (India)', cat:'Coding', status:'pending', date:'07/13/2026', dur:'42:10', int:20, link:true, hid:'28T8Cd3Jh7Pq5Ws9Fv4Zne7' },
   { id:'csk', htype:'Writing', name:'English Writing', types:['Writing'], lang:'English (US)', cat:'Customer service', status:'ended', date:'06/02/2026', dur:'06:12', int:91, link:true, hid:'28T8Cs1Xe5Rt3Yu7Io6Zne7' }
 ];
+/* 3 Dec: Hallo has no integrity level or overall % (AOP-9938) — only wouldBeFlaggedOverall + individual signals */
+function apivFlagged(r){ return r.status === 'done' && r.int != null && r.int >= 65; }   /* ended for cheating has no webhook, so no flag */
+function apivSignals(r){ const k = apivIntOf(r.int), n = r.int || 0;
+  return { lik:[['AI voice used', k === 'crit' ? 41 : k === 'strong' ? 22 : 3],['Camera blocked', k === 'crit' ? 38 : 0],['Cheating (from webcam snapshots)', Math.min(97, n + (k === 'ok' ? 2 : 8))],['Multiple monitors', k === 'crit' ? 64 : k === 'strong' ? 12 : 0],['AI-generated text', k === 'ok' ? 8 + n % 9 : k === 'mod' ? 34 : k === 'strong' ? 58 : 81]],
+    cnt:[['Left the page', k === 'ok' ? 0 : k === 'mod' ? 1 : k === 'strong' ? 3 : 6],['Exited full screen', k === 'crit' ? 2 : k === 'strong' ? 1 : 0],['Screenshot attempts', 0]] }; }
+const APIV_FLAG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#EF4444" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>';
+function apivFlagIc(tip){ return '<span class="apiv-flag" tabindex="0" role="img" aria-label="Flagged by Hallo" onclick="event.stopPropagation()">' + APIV_FLAG + (tip ? '<span class="apiv-flag-tip" role="tooltip">Flagged by Hallo</span>' : '') + '</span>'; }
+/* Speaking transcripts (recording links expire after 1 h, so admins see text; recordings stay in Hallo) */
+const APIV_SPEAK_A = [
+  'At home I usually listen to jazz and indie pop. I put it on while I cook dinner or clean my room, because it makes the work feel lighter.',
+  'Last year I had a really hard week at work, juggling too work. One evening I heard an old song from school and it reminded me that I got through hard times before.',
+  'In one movie the quiet character finally speaks up at the end. The music stopped and the camera stayed on her face, so I understood she was brave the whole time.',
+  'At my last job I sent a customer the wrong delivery date. I noticed when I checked the order again, called her to apologise and fixed it. Now I always double-check before I send.',
+  'When I started working with English speakers, someone said “let’s table this” and I thought they meant to discuss it now. I asked my colleague later and learned it means to wait.',
+  'Last Sunday, my family took a slow walk through the neighborhood and ended up at my aunt’s small garden.'];
+const APIV_AI_A = [
+  'I want to work at TP because I enjoy helping customers solve problems, and I’ve heard the training here is really good. I also like working in a team where people support each other.',
+  'First I would apologise and check the transaction history to confirm the double charge. Then I would raise a refund request with the billing team and tell the customer when to expect it.',
+  'I would listen and apologise, then explain what we are doing to fix it. If I can’t fix it right away, I would offer a temporary solution and follow up when it’s solved.'];
 function apivOverall(r){ return r.kind === 'lang' ? (r.speak != null ? Math.round((r.speak + r.write) / 2 * 10) / 10 : r.write) : r.ai; }
 
 const APIV = { agentId:null, agent:null, sub:'tests', q:'', types:new Set(), integ:new Set(), sort:'desc', open:null, ddq:'', tab:'ok', res:'ok', cur:null, secs:{}, playing:null, tr:{}, crit:{} };
@@ -13160,9 +13191,9 @@ function apivTypeOpts(){ const s = new Set(); APIV_DATA.forEach(function(r){ s.a
 function apivIntOpts(){ return APIV_INT.filter(function(x){ return APIV_DATA.some(function(r){ return apivIntOf(r.int) === x[0]; }); }); }
 const APIV_QX = '<button type="button" class="ap-q-x" aria-label="Clear search" onclick="APIV.q=\'\';const i=document.getElementById(\'apiv-q\');i.value=\'\';this.hidden=true;apivRenderRows();i.focus()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>';
 const APIV_NOMATCH = 'media/6e5c29a06382.svg';
-const APIV_MS = { type:{ ph:'All types', search:true, label:'Type' }, integ:{ ph:'All integrity levels', search:false, label:'Integrity' } };
+const APIV_MS = { type:{ ph:'All types', search:true, label:'Type' }, integ:{ ph:'All Hallo flags', search:false, label:'Hallo flag', single:true } };
 function apivSel(k){ return k === 'type' ? APIV.types : APIV.integ; }
-function apivOptList(k){ return k === 'type' ? apivTypeOpts().map(function(t){ return [t, t]; }) : apivIntOpts().map(function(x){ return [x[0], x[1]]; }); }
+function apivOptList(k){ return k === 'type' ? apivTypeOpts().map(function(t){ return [t, t]; }) : [['all','All Hallo flags'],['flag','Flagged'],['noflag','Not flagged']]; }
 
 function apivRenderTab(){
   const box = document.getElementById('ap-sc-aiv'); if (!box) return;
@@ -13184,13 +13215,13 @@ function apivRenderFilters(){
   box.innerHTML = ['type','integ'].map(function(k){
     const m = APIV_MS[k], sel = apivSel(k), opts = apivOptList(k), lab = function(v){ return (opts.find(function(o){ return o[0] === v; }) || [v, v])[1]; };
     const vals = [...sel], extra = vals.length - 2, isOpen = APIV.open === k && !dis;
-    const pills = vals.length ? vals.slice(0, 2).map(function(v){ return '<span class="list-cat-pill">' + aivEsc(lab(v)) + '<button type="button" class="list-cat-pill-x" aria-label="Remove ' + aivEsc(lab(v)) + '" onclick="event.stopPropagation();apivMsToggle(\'' + k + '\',\'' + v + '\')">×</button></span>'; }).join('') + (extra > 0 ? '<span class="list-cat-pill">+' + extra + ' more</span>' : '') : '<span class="aiv-ms-ph">' + m.ph + '</span>';
+    const pills = m.single ? (vals.length ? '<span class="aiv-ms-v">' + aivEsc(lab(vals[0])) + '</span>' : '<span class="aiv-ms-ph">' + m.ph + '</span>') : vals.length ? vals.slice(0, 2).map(function(v){ return '<span class="list-cat-pill">' + aivEsc(lab(v)) + '<button type="button" class="list-cat-pill-x" aria-label="Remove ' + aivEsc(lab(v)) + '" onclick="event.stopPropagation();apivMsToggle(\'' + k + '\',\'' + v + '\')">×</button></span>'; }).join('') + (extra > 0 ? '<span class="list-cat-pill">+' + extra + ' more</span>' : '') : '<span class="aiv-ms-ph">' + m.ph + '</span>';
     return '<div class="apiv-ms" data-k="' + k + '"><div role="button" tabindex="' + (dis ? -1 : 0) + '" class="aiv-ms-t" aria-haspopup="listbox" aria-expanded="' + isOpen + '" aria-label="' + m.label + ' filter"' + (dis ? ' aria-disabled="true"' : '') + ' onclick="event.stopPropagation();apivMsOpen(\'' + k + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();apivMsOpen(\'' + k + '\')}"><span class="aiv-ms-p">' + pills + '</span>' +
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;transition:transform .15s;margin-left:2px' + (isOpen ? ';transform:rotate(180deg)' : '') + '"><path d="m6 9 6 6 6-6"/></svg></div>' +
       (isOpen ? '<div class="apiv-ms-dd" role="listbox" aria-multiselectable="true" aria-label="' + m.label + '" onclick="event.stopPropagation()">' +
         (m.search ? '<div class="apiv-ms-s">' + APIV_SEARCH + '<input type="text" id="apiv-ms-q" placeholder="Search" aria-label="Search ' + m.label.toLowerCase() + 's" value="' + aivEsc(APIV.ddq) + '" oninput="APIV.ddq=this.value;apivRenderOpts(\'' + k + '\')"></div>' : '') +
         '<div class="apiv-ms-o" id="apiv-ms-o"></div>' +
-        '<div class="apiv-ms-f" id="apiv-ms-f"' + (sel.size ? '' : ' hidden') + '><button type="button" onclick="apivMsClear(\'' + k + '\')">Clear selection</button></div></div>' : '') + '</div>';
+        (m.single ? '' : '<div class="apiv-ms-f" id="apiv-ms-f"' + (sel.size ? '' : ' hidden') + '><button type="button" onclick="apivMsClear(\'' + k + '\')">Clear selection</button></div>') + '</div>' : '') + '</div>';
   }).join('');
   if (APIV.open && !dis){ apivRenderOpts(APIV.open); const s = document.getElementById('apiv-ms-q'); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
   apivFitDD();
@@ -13201,20 +13232,21 @@ function apivRenderOpts(k){
   const el = document.getElementById('apiv-ms-o'); if (!el) return;
   const sel = apivSel(k), q = (APIV_MS[k].search ? APIV.ddq : '').trim().toLowerCase();
   const opts = apivOptList(k).filter(function(o){ return !q || o[1].toLowerCase().indexOf(q) >= 0; });
-  el.innerHTML = opts.length ? opts.map(function(o){ const on = sel.has(o[0]); return '<button type="button" role="option" class="list-cat-item" aria-selected="' + on + '" onclick="apivMsToggle(\'' + k + '\',\'' + o[0] + '\')"><span>' + aivEsc(o[1]) + '</span>' + (on ? AIV_CHECK : '') + '</button>'; }).join('') : '<div class="apiv-ms-none">No results</div>';
+  el.innerHTML = opts.length ? opts.map(function(o){ const on = APIV_MS[k].single ? (o[0] === 'all' ? !sel.size : sel.has(o[0])) : sel.has(o[0]); return '<button type="button" role="option" class="list-cat-item" aria-selected="' + on + '" onclick="apivMsToggle(\'' + k + '\',\'' + o[0] + '\')"><span>' + aivEsc(o[1]) + '</span>' + (on ? AIV_CHECK : '') + '</button>'; }).join('') : '<div class="apiv-ms-none">No results</div>';
   const f = document.getElementById('apiv-ms-f'); if (f) f.hidden = !sel.size;
 }
 function apivMsOpen(k){ if (APIV.tab !== 'ok') return; APIV.open = APIV.open === k ? null : k; APIV.ddq = ''; apivRenderFilters(); }
-function apivMsToggle(k, v){ const s = apivSel(k); if (s.has(v)) s.delete(v); else s.add(v); apivRenderFilters(); apivRenderRows(); apivFitDD(); }
+function apivMsToggle(k, v){ const s = apivSel(k);
+  if (APIV_MS[k].single){ s.clear(); if (v !== 'all') s.add(v); APIV.open = null; apivRenderFilters(); apivRenderRows(); apivFitDD(); return; }   /* Hallo flag: single select (3 Dec) */
+  if (s.has(v)) s.delete(v); else s.add(v); apivRenderFilters(); apivRenderRows(); apivFitDD(); }
 function apivMsClear(k){ apivSel(k).clear(); apivRenderFilters(); apivRenderRows(); apivFitDD(); }
 document.addEventListener('click', function(e){ if (APIV.open && !e.target.closest('.apiv-ms')){ APIV.open = null; apivRenderFilters(); } });
 function apivSortDate(){ APIV.sort = APIV.sort === 'desc' ? 'asc' : 'desc'; apivRenderRows(); }
 function apivParse(d){ const p = (d || '').split('/'); return new Date(+p[2], +p[0] - 1, +p[1]).getTime(); }
 function apivScoreCell(r){
-  if (r.status === 'progress') return '<span class="apiv-sc">In progress</span><span class="apiv-mut">Started ' + r.started + '</span>';
   if (r.status === 'video') return '<span class="apiv-sc">Video interview requested</span><span class="apiv-mut">Waiting for the agent</span>';
   if (r.status === 'pending') return '<span class="apiv-sc">Score pending</span><span class="apiv-mut">Hallo is still scoring</span>';
-  if (r.status === 'ended') return '<span class="apiv-sc">A1 (0)</span><span class="apiv-mut">Disqualified · cheating detected</span>';   /* Hallo still returns a score when it disqualifies */   /* Hallo ended the assessment (cheating) — no score */
+  if (r.status === 'ended') return '<span class="apiv-sc">Ended for cheating</span><span class="apiv-mut">No score · Hallo ended the interview</span>';   /* Hallo still returns a score when it disqualifies */   /* Hallo ended the assessment (cheating) — no score */
   const v = apivOverall(r);
   const att = r.attempts ? '<span class="apiv-mut">Retake · Attempt ' + r.attempts.length + ' of 2</span>' : '';   /* table always shows the latest attempt */
   const lt = r.attempts ? r.attempts[0] : null, v2 = lt ? (r.kind === 'lang' ? Math.round((lt.speak + lt.write) / 2 * 10) / 10 : lt.ai) : v;
@@ -13223,10 +13255,10 @@ function apivScoreCell(r){
 function apivRenderRows(){
   const body = document.getElementById('apiv-body'); if (!body) return;
   const up = APIV.sort === 'asc';
-  const head = '<table class="apiv-tb"><thead><tr><th>Assessment</th><th><span class="apiv-th-help">Overall score' + apivScorePop() + '</span></th><th>Integrity</th><th aria-sort="' + (up ? 'ascending' : 'descending') + '"><button type="button" class="apiv-sortb" onclick="apivSortDate()"' + (APIV.tab !== 'ok' ? ' disabled' : '') + '>Date completed<span>' +
+  const head = '<table class="apiv-tb"><thead><tr><th>Assessment</th><th><span class="apiv-th-help">Overall score' + apivScorePop() + '</span></th><th class="apiv-flagcol" aria-label="Hallo flag"></th><th aria-sort="' + (up ? 'ascending' : 'descending') + '"><button type="button" class="apiv-sortb" onclick="apivSortDate()"' + (APIV.tab !== 'ok' ? ' disabled' : '') + '>Date completed<span>' +
     '<svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M4 0L7.5 5H0.5L4 0Z" fill="' + (up ? '#374151' : '#9CA3AF') + '"/></svg><svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M4 5L0.5 0H7.5L4 5Z" fill="' + (up ? '#9CA3AF' : '#374151') + '"/></svg></span></button></th></tr></thead><tbody>';
   if (APIV.tab === 'loading'){
-    body.innerHTML = head + [0,1,2,3,4].map(function(i){ return '<tr><td><span class="apiv-skl" style="width:' + [180,150,200,140,170][i] + 'px"></span></td><td><span class="apiv-skl" style="width:70px"></span></td><td><span class="apiv-skl" style="width:96px;height:20px;border-radius:999px"></span></td><td><span class="apiv-skl" style="width:84px"></span></td></tr>'; }).join('') + '</tbody></table>';
+    body.innerHTML = head + [0,1,2,3,4].map(function(i){ return '<tr><td><span class="apiv-skl" style="width:' + [180,150,200,140,170][i] + 'px"></span></td><td><span class="apiv-skl" style="width:70px"></span></td><td class="apiv-flagcol"></td><td><span class="apiv-skl" style="width:84px"></span></td></tr>'; }).join('') + '</tbody></table>';
     return;
   }
   if (APIV.tab === 'error'){
@@ -13237,7 +13269,7 @@ function apivRenderRows(){
   let rows = APIV_DATA.filter(function(r){
     if (q && r.name.toLowerCase().indexOf(q) < 0) return false;
     if (APIV.types.size && !APIV.types.has(r.htype)) return false;
-    if (APIV.integ.size && !APIV.integ.has(apivIntOf(r.int))) return false;
+    if (APIV.integ.size && (APIV.integ.has('flag') !== apivFlagged(r))) return false;
     return true; });
   /* newest first by the interview's latest date: completed date, or the start date while unfinished (In progress / Video interview requested) */
   rows = rows.slice().sort(function(a, b){ const d = apivParse(a.date || a.started) - apivParse(b.date || b.started); return up ? d : -d; });
@@ -13251,7 +13283,7 @@ function apivRenderRows(){
     return '<tr class="apiv-row" tabindex="0" role="link" aria-label="Open result: ' + aivEsc(r.name) + '" onclick="apivOpen(\'' + r.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();apivOpen(\'' + r.id + '\')}">' +
       '<td><span class="nm">' + aivEsc(r.name) + '</span></td>' +
       '<td>' + apivScoreCell(r) + '</td>' +
-      '<td>' + (dated && k ? apivIntBadge(k) : '<span style="color:#6B7280">—</span>') + '</td>' +
+      '<td class="apiv-flagcol">' + (dated && apivFlagged(r) && r.status !== 'ended' ? apivFlagIc(true) : '') + '</td>' +
       '<td style="color:#6B7280;white-space:nowrap">' + (r.date || '—') + '</td></tr>';
   }).join('') + '</tbody></table>';
 }
@@ -13283,10 +13315,9 @@ function apivCrumb(r){
 }
 function apivScorePop(){
   const rows=[['B2 (7.9) · 7.8/10','Completed. Language interviews show the CEFR level + score; other interviews show a score out of 10.'],
-    ['In progress','The agent started the interview in Hallo but hasn’t finished. Hallo lets them continue where they left off.'],
     ['Video interview requested','The agent asked for a live video interview. Waiting for the agent to join.'],
     ['Score pending','The agent finished. Hallo is still scoring the interview (usually under a minute).'],
-    ['A1 (0) · Disqualified','Hallo detected cheating. The score is still shown but can’t be trusted.']];
+    ['Ended for cheating','Hallo ended the interview because of proctoring warnings. No score; the agent can start it again from Skills Center.']];
   return apivPop('apiv-tip-score','Overall score statuses','<p class="aiv-pop-p">What the Overall score column shows for each AI interview. These statuses are set by Marketplace from Hallo’s data.</p><div class="apiv-band">Overall score statuses</div><table class="aiv-pop-tb is-sig"><thead><tr><th>Shown as</th><th>Meaning</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</tbody></table>','l');
 }
 function apivRecPop(){
@@ -13311,10 +13342,10 @@ function apivHeader(r, rightBadge){
   return '<div class="aiv-card"><div class="aiv-top" style="padding-bottom:16px"><div style="min-width:0"><h1>' + aivEsc(r.name) + '</h1>' +
     '<div class="apiv-hd-line">' + apivMeta(r) + '</div>' +
     '<div class="apiv-hd-meta">' + when + ' · <span class="aiv-id" title="Hallo ID: ' + r.hid + '">Hallo ID ' + r.hid.slice(0, 4) + '…' + r.hid.slice(-4) + '<button type="button" class="aiv-copy" onclick="apivCopyId()" aria-label="Copy Hallo ID" title="Copy Hallo ID">' + AIV_IC.copy + '</button></span></div>' + apivAttSw(r) + '</div>' +
-    ((r.status === 'done' || r.status === 'ended')   /* Hallo's dashboardUrl only exists once the result is completed */
+    (r.status === 'done'   /* Hallo's dashboardUrl only exists once the result is completed */
       ? '<a href="https://app.hallo.ai/dashboard/assessments/' + r.hid + '" target="_blank" rel="noopener" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '">Open in Hallo' + APIV_EXT + '</a>'
-      : '<span class="apiv-dis-wrap" tabindex="0" aria-describedby="apiv-dis-tip"><button type="button" disabled aria-disabled="true" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '" style="opacity:.5;pointer-events:none">Open in Hallo' + APIV_EXT + '</button><span class="apiv-dis-tip" id="apiv-dis-tip" role="tooltip">Available once the interview is completed in Hallo</span></span>') + '</div>' +
-    '<div class="apiv-rec">' + rightBadge + '</div></div>' +
+      : '<span class="apiv-dis-wrap" tabindex="0" aria-describedby="apiv-dis-tip"><button type="button" disabled aria-disabled="true" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '" style="opacity:.5;pointer-events:none">Open in Hallo' + APIV_EXT + '</button><span class="apiv-dis-tip" id="apiv-dis-tip" role="tooltip">' + (r.status === 'ended' ? 'No Hallo result: Hallo ended this interview' : 'Available once Hallo has the result') + '</span></span>') + '</div>' +
+    '</div>' +   /* 3 Dec: Hallo recommendation row removed (FIG-TRX Pia; PO) */
     (r.attempts && r.att > 0 ? '<div class="apiv-alert-n" role="status">' + APIV_RETAKE_IC + '<div><b>This is an earlier attempt</b><span>' + aivEsc((APIV.agent && APIV.agent.name ? APIV.agent.name.split(' ')[0] : 'The agent')) + ' retook this interview on ' + r.attempts[0].date + '. Their profile, Skills Center and the AI interviews table show attempt ' + r.attempts.length + '.</span></div></div>' : '');
 }
 const APIV_RETAKE_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
@@ -13337,7 +13368,7 @@ const APIV_FB_VI = {
   write:['Viết hoa nhất quán, ví dụ “I” và tên trái cây ở đầu câu.','Kết thúc mọi câu trong email bằng dấu chấm.','Dùng cấu trúc câu đa dạng hơn trong bài blog để dễ đọc hơn.'],
   ai:[['Giải quyết vấn đề: ','Đề xuất giải pháp tạm thời và cho khách hàng mốc thời gian rõ ràng trong khi khắc phục nguyên nhân gốc.'],['Phù hợp văn hoá: ','Nêu cụ thể những điểm bạn trân trọng ở môi trường làm việc của TP và chúng phù hợp với cách làm việc của bạn ra sao.'],['Trải nghiệm khách hàng: ','Mô tả từng bước điều tra và cách bạn cập nhật thông tin cho khách hàng.']] };
 function apivTrOn(key){ return !!APIV.tr[key]; }
-function apivFbText(key, en, vi){ const r = APIV.cur, orig = r.fbLang === 'vi' ? vi : en, alt = r.fbLang === 'vi' ? en : vi; return apivTrOn(key) ? alt : orig; }
+function apivFbText(key, en, vi){ const r = APIV.cur; return r.fbLang === 'vi' ? vi : en; }   /* 3 Dec: shown in the assessment language — Hallo's API has no translations */
 function apivTrBtn(key){ const on = apivTrOn(key); return '<button type="button" class="aiv-tr' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Show original feedback' : 'Translate feedback') + '" title="' + (on ? 'Show original' : 'Translate feedback') + '" onclick="apivTranslate(\'' + key + '\')">' + AIV_IC.lang + '</button>'; }
 function apivTranslate(key){ APIV.tr[key] = !APIV.tr[key]; apivRerender(); }
 function apivRerender(){ const y = window.scrollY; apivRenderResult(); window.scrollTo(0, y); }
@@ -13346,16 +13377,16 @@ function apivLangSec(id, kind, avg, r){
   const names = kind === 'Speaking' ? ['Fluency','Vocabulary','Grammar','Pronunciation','Coherence'] : ['Vocabulary','Grammar','Coherence','Organization','Typing speed'];
   const skills = apivSkillVals(avg, names);
   let qHtml;
-  if (kind === 'Speaking') qHtml = '<div class="aiv-qh"><span>Speaking assessment questions</span><span>Response</span></div>' + AIV_SPEAK_Q.map(function(q, i){ const on = APIV.playing === 's' + i;
-    return '<div class="aiv-q"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(q) + '</div><button type="button" data-k="s' + i + '" aria-pressed="' + on + '" class="apiv-play ' + DS.btnBase + ' ' + DS.btnSecondary + (on ? ' on' : '') + '" onclick="apivPlay(\'s' + i + '\')" aria-label="' + (on ? 'Pause' : 'Play') + ' response ' + (i + 1) + '" title="' + (on ? 'Pause' : 'Play response') + '">' + (on ? AIV_IC.pause : AIV_IC.play) + '</button></div>'; }).join('');
-  else qHtml = '<div class="aiv-qh"><span>Writing assessment questions</span></div>' + AIV_WRITE_Q.map(function(w, i){ return '<div class="aiv-q" style="display:block"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(w.q) + '</div><div class="aiv-ans">' + aivEsc(w.a) + '</div><div class="aiv-wc">' + w.w + ' words</div></div>'; }).join('');
+  if (kind === 'Speaking') qHtml = '<div class="aiv-qh"><span>Speaking assessment questions</span></div>' + AIV_SPEAK_Q.map(function(q, i){   /* 3 Dec: transcript instead of the audio player */
+    return '<div class="aiv-q" style="display:block"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(q) + '</div><div class="apiv-quote">' + aivEsc(APIV_SPEAK_A[i] || '') + '</div></div>'; }).join('');
+  else qHtml = '<div class="aiv-qh"><span>Writing assessment questions</span></div>' + AIV_WRITE_Q.map(function(w, i){ return '<div class="aiv-q" style="display:block"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(w.q) + '</div><div class="apiv-quote">' + aivEsc(w.a) + '</div><div class="aiv-wc">' + w.w + ' words</div></div>'; }).join('');
   const fbKey = id + '-fb', fb = apivFbText(fbKey, kind === 'Speaking' ? AIV_SPEAK_FB : AIV_WRITE_FB, kind === 'Speaking' ? APIV_FB_VI.speak : APIV_FB_VI.write);
   const body =
     '<div class="aiv-ovs"><div class="l"><div class="aiv-bar"><i style="width:' + (avg * 10) + '%"></i></div><div class="d">' + r.date + '</div></div>' +
       '<div class="r"><div class="k">Overall score</div><div class="aiv-big">' + aivScore(avg) + apivCefrPop(id + '-tip') + '</div><div class="d">' + aivDesc(avg) + '</div></div></div>' +
-    '<div class="aiv-sec"><div class="aiv-sech">Detailed skills<button type="button" class="aiv-info apiv-help" aria-label="Evaluated criteria" onclick="event.stopPropagation();apivCriteria(\'' + kind + '\')">' + APIV_HELP + '</button></div>' + aivSkills(skills) + '</div>' +
+    '<div class="aiv-sec"><div class="aiv-sech">Detailed skills</div>' + aivSkills(skills) + '</div>' +   /* 3 Dec: criteria dialog removed (Hallo's API has no criteria texts) */
     '<div class="aiv-sec">' + qHtml + '</div>' +
-    '<div class="aiv-sec"><div class="aiv-sech" style="justify-content:space-between">Personalized Feedback' + apivTrBtn(fbKey) + '</div><ul class="aiv-fb">' + fb.map(function(f){ return '<li>' + aivEsc(f) + '</li>'; }).join('') + '</ul></div>';
+    '<div class="aiv-sec"><div class="aiv-sech">Personalized Feedback</div><ul class="aiv-fb">' + fb.map(function(f){ return '<li>' + aivEsc(f) + '</li>'; }).join('') + '</ul></div>';
   return apivAcc(id, aivEsc(r.lang) + ' - ' + kind, '<span class="aiv-hsc"><span class="aiv-big" style="font-size:16px">' + aivScore(avg) + '</span>' + apivPassTag(avg) + '</span>', body);
 }
 function apivCriteria(kind){
@@ -13382,10 +13413,10 @@ function apivAiSec(r){
   const crit = AIV_AI.crit.map(function(c, i){ const on = !!APIV.crit[i];
     return '<div class="aiv-cr' + (on ? ' open' : '') + '"><button type="button" class="hd" aria-expanded="' + on + '" onclick="apivCrToggle(this,' + i + ')"><span class="nm">' + c[0] + '</span><span class="sc">' + c[1].toFixed(1) + '</span><span class="lb">' + aivRate(c[1]) + '</span>' + AIV_IC.chev + '</button>' +
       '<div class="bd"><div>' + aivEsc(c[2]) + '</div><div class="aiv-cr-q"><div class="t"><b>Q' + (i + 1) + '.</b> ' + aivEsc(c[3]) + '</div>' +
-      '<figure class="aiv-shot aiv-vid"><div class="img"><button type="button" class="pl" aria-label="Play answer video for Q' + (i + 1) + '" onclick="apivVideo(' + i + ')">' + AIV_IC.play + '</button><span class="du">' + c[4] + '</span></div></figure></div></div></div>'; }).join('');
+      '<div class="apiv-quote">' + aivEsc(APIV_AI_A[i] || '') + '</div></div></div></div>'; }).join('');   /* 3 Dec: transcript; recordings stay in Hallo */
   const fbKey = 'apiv-ai-fb', fb = apivFbText(fbKey, AIV_AI.fb, APIV_FB_VI.ai);
   const body = '<p class="aiv-sum-p">' + aivEsc(AIV_AI.summary) + '</p><div style="margin-top:12px">' + crit + '</div>' +
-    '<div class="aiv-sec" style="margin-top:20px"><div class="aiv-sech" style="justify-content:space-between">Personalized Feedback' + apivTrBtn(fbKey) + '</div><div class="apiv-crit-fb">' + fb.map(function(f){ return '<p><b>' + aivEsc(f[0]) + '</b>' + aivEsc(f[1]) + '</p>'; }).join('') + '</div></div>' +
+    '<div class="aiv-sec" style="margin-top:20px"><div class="aiv-sech">Personalized Feedback</div><div class="apiv-crit-fb">' + fb.map(function(f){ return '<p><b>' + aivEsc(f[0]) + '</b>' + aivEsc(f[1]) + '</p>'; }).join('') + '</div></div>' +
     '<div class="aiv-sec"><div class="aiv-sech">Candidate’s Strengths</div><ul class="aiv-fb">' + AIV_AI.strengths.map(function(x){ return '<li>' + aivEsc(x) + '</li>'; }).join('') + '</ul></div>' +
     '<div class="aiv-sec"><div class="aiv-sech">Candidate’s Weaknesses</div><ul class="aiv-fb">' + AIV_AI.weak.map(function(x){ return '<li>' + aivEsc(x) + '</li>'; }).join('') + '</ul></div>' +
     '<div class="aiv-sec"><div class="aiv-sech">Interview Conversation</div><div class="apiv-chat">' + AIV_AI.chat.map(function(m){ const me = m[0] === 'User';
@@ -13418,22 +13449,16 @@ function apivQuizSec(){
   const body = AIV_QUIZ.map(function(q, i){ return '<div class="aiv-qz"><div class="q">Q' + (i + 1) + '.&nbsp; ' + aivEsc(q[0]) + '</div><div class="a"><span class="aiv-rd" aria-hidden="true"></span>' + q[1] + ' - ' + AIV_LIKERT[q[1]] + '</div></div>'; }).join('');
   return apivAcc('apiv-quiz', 'Quiz (Likert)', '<span class="aiv-hsc"><span class="aiv-big">' + sc.toFixed(2) + ' <small>(' + pts + '/' + max + ')</small></span><span class="aiv-rate">' + aivRate(sc) + '</span></span>', body);
 }
-function apivIntegSec(r){
-  const k = apivIntOf(r.int), open = !!APIV.secs['apiv-integ'];
-  const ranges = { ok:'0–44%', mod:'45–64%', strong:'65–84%', crit:'85–100%' };
-  const tip = apivPop('apiv-tip-integ', 'Proctoring signal information', '<p class="aiv-pop-p">Proctoring signals are indicators generated during the assessment and are not definitive evidence of misconduct. They give recruiters more context to support informed hiring decisions.</p><div class="apiv-band">Proctoring Signal Information</div><table class="aiv-pop-tb is-sig"><thead><tr><th>Proctoring Signal Score</th><th>Level</th><th>Guidance</th></tr></thead><tbody>' +
-    AIV_SIG.map(function(x){ return '<tr><td>' + ranges[x[3]] + '</td><td>' + apivIntBadge(x[3], true) + '</td><td>' + x[4] + '</td></tr>'; }).join('') + '</tbody></table>', 'l');
-  const cheat = k === 'crit' ? 'High' : k === 'strong' ? 'Medium' : k === 'mod' ? 'Medium' : 'Low';
-  const ai = k === 'ok' ? 8 + r.int % 20 : k === 'mod' ? 34 : k === 'strong' ? 58 : 81, tabs = k === 'ok' ? 0 : k === 'mod' ? 1 : k === 'strong' ? 3 : 6;
-  const list = '<li>Probability of cheating (from snapshots): <b>' + cheat + '</b>' + (k !== 'ok' ? ' · <span class="aiv-sig-r">Potential unusual eye movement</span>' : '') + '</li>' +
-    '<li>Probability some content was AI generated: <b>' + ai + '%</b></li>' +
-    '<li>Reported actions: <b>Switched tabs ' + tabs + '×</b> · <b>Left full screen ' + (k === 'crit' ? 2 : 0) + '×</b> · <b>Screenshots 0×</b></li>' +
-    (k === 'strong' || k === 'crit' ? '<li class="aiv-sig-r">Second voice detected in the background</li>' : '') + (k === 'crit' ? '<li class="aiv-sig-r">Camera was manually blocked</li>' : '');
-  return '<div class="aiv-card aiv-acc' + (open ? ' open' : '') + '" id="apiv-integ"><div class="hd aiv-hd2" style="cursor:pointer" onclick="if(!event.target.closest(\'.aiv-info\'))apivSecToggle(\'apiv-integ\')">' +
-    '<div class="flex items-center gap-2"><h2>Anti-Cheating Monitor</h2>' + tip + '</div>' +
-    '<div class="flex items-center gap-3">' + apivIntBadge(k, true) + '<b class="aiv-pct">' + r.int + '%</b>' +
+function apivIntegSec(r){   /* 3 Dec: Hallo's individual signals; red flag only when wouldBeFlaggedOverall (AOP-9938) */
+  const open = !!APIV.secs['apiv-integ'], sg = apivSignals(r);
+  const row = function(x, unit){ return '<div class="apiv-sig-r"><span>' + x[0] + '</span><b>' + x[1] + unit(x[1]) + '</b></div>'; };
+  return '<div class="aiv-card aiv-acc' + (open ? ' open' : '') + '" id="apiv-integ"><div class="hd aiv-hd2" style="cursor:pointer" onclick="if(!event.target.closest(\'.apiv-flag\'))apivSecToggle(\'apiv-integ\')">' +
+    '<div class="flex items-center gap-2"><h2>Anti-Cheating Monitor</h2></div>' +
+    '<div class="flex items-center gap-3">' + (apivFlagged(r) ? apivFlagIc(true) : '') +
     '<button type="button" class="aiv-chev" aria-expanded="' + open + '" aria-label="Toggle anti-cheating monitor" onclick="event.stopPropagation();apivSecToggle(\'apiv-integ\')">' + AIV_IC.chev + '</button></div></div>' +
-    '<div class="bd"><ul class="aiv-fb aiv-sigs">' + list + '</ul><p class="apiv-note">Webcam snapshots are kept in Hallo.</p></div></div>';
+    '<div class="bd"><div class="apiv-sig-g"><div><h3>Likelihood (Hallo, 0–100%)</h3>' + sg.lik.map(function(x){ return row(x, function(){ return '%'; }); }).join('') + '</div>' +
+    '<div><h3>Behaviour during the test</h3>' + sg.cnt.map(function(x){ return row(x, function(v){ return v === 0 ? '' : v === 1 ? ' time' : ' times'; }); }).join('') + '</div></div>' +
+    '<div class="apiv-sig-n"><p class="apiv-note" style="margin:0">Webcam snapshots and other evidence are in Hallo (Open in Hallo). Hallo has no overall cheating % or level, so we show its individual signals.</p></div></div></div>';
 }
 function apivSysSec(r){
   const n = APIV_DATA.indexOf(r) + 1;
@@ -13442,10 +13467,9 @@ function apivSysSec(r){
 function apivStatusPage(r){
   const first = APIV.agent ? APIV.agent.name.split(' ')[0] : 'The agent';
   const S = { pending:['Score pending', APIV_HOURGLASS, 'Score pending', 'Hallo is still scoring this interview. Results show here when scoring is done.'],
-    ended:['Not scored', APIV_BAN, 'Not scored', 'This assessment ended before Hallo could score it. The agent may have left or lost connection before finishing.'],
-    progress:['In progress', APIV_HOURGLASS, 'No results yet', first + ' started this AI interview on ' + r.started + '. Results show here when they finish.'],
+    ended:['Ended for cheating', APIV_BAN, 'Ended for cheating · No score', 'Hallo ended this interview because of proctoring warnings, so there’s no score. ' + first + ' can start it again from Skills Center.'],
     video:['Video interview requested', APIV_VIDEO, 'Waiting for the video interview', 'Hallo asked ' + first + ' to join a video interview. Results show here after it’s done.'] }[r.status];
-  return apivHeader(r, '<span class="lbl">Status</span><span class="aiv-badge is-progress">' + S[0] + '</span>') +
+  return apivHeader(r, '') +
     '<div class="aiv-card aiv-wait"><div class="ic">' + S[1] + '</div><h2>' + S[2] + '</h2><p>' + aivEsc(S[3]) + '</p>' +
     '</div>';
 }
@@ -13461,23 +13485,9 @@ function apivRenderResult(){
     h += '<div class="aiv-card"><div class="apiv-state"><div class="ic err">' + APIV_ALERT + '</div><h3>Couldn’t load this result</h3><p>We couldn’t get this result from Hallo. Please try again.</p><button type="button" class="btn ' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '" onclick="apivRetryRes()">' + APIV_REFRESH + 'Try again</button></div></div>';
     el.innerHTML = h; return;
   }
-  if (r.status === 'ended'){   /* Hallo disqualified (cheating detected): no score, but integrity + diagnostics stay (like Hallo) */
-    h += '<div class="apiv-alert-d" role="alert"><b>Cheating detected</b><span>Hallo detected signs of cheating during this assessment, so it was disqualified. The score below may not reflect the agent’s real ability.</span></div>' +
-      apivHeader(r, '<span class="lbl apiv-th-help">Hallo recommendation' + apivRecPop() + '</span><span class="aiv-badge is-rejected">Disqualified</span>') +
-      r.types.map(function(t, i){   /* Disqualified still has a score in Hallo (here A1 (0)); same layout as a scored part, empty blocks left as Hallo shows them */
-        const body = '<div class="aiv-ovs"><div class="l"><div class="aiv-bar"><i style="width:0%"></i></div><div class="d">' + r.date + '</div></div>' +
-            '<div class="r"><div class="k">Overall score</div><div class="aiv-big">A1 <span style="font-size:14px;color:#6B7280;font-weight:400">(0)</span></div></div></div>' +
-          '<div class="aiv-sec"><div class="aiv-sech">Detailed skills<button type="button" class="aiv-info apiv-help" aria-label="Evaluated criteria" onclick="event.stopPropagation();apivCriteria(\'' + t + '\')">' + APIV_HELP + '</button></div></div>' +
-          '<div class="aiv-sec"><div class="aiv-qh"><span>' + aivEsc(t) + ' assessment questions</span></div>' +
-          '<div class="aiv-q" style="display:block"><div><span class="n">Q1.</span> Write an email to your parents to convince them to have a family game night every week. Explain why you think it is important and what games you would like to play together.</div></div>' +
-          '<div class="aiv-q" style="display:block"><div><span class="n">Q2.</span></div></div></div>' +
-          '<div class="aiv-sec"><div class="aiv-sech">Personalized Feedback</div><ul class="aiv-fb"><li>We detected signs of cheating during this assessment, so no improvements were generated.</li></ul></div>';
-        return apivAcc('apiv-dq-' + i, aivEsc(r.lang) + ' - ' + aivEsc(t), '<span class="aiv-hsc"><span class="aiv-big" style="font-size:16px">A1 <span style="font-size:13px;color:#6B7280;font-weight:400">(0)</span></span>' + apivPassTag(0) + '</span>', body); }).join('') +
-      apivIntegSec(r) + apivSysSec(r);
-    el.innerHTML = h; return;
-  }
+  /* 3 Dec: "Ended for cheating" (iframe event hallo_assessment_user_cheating, no webhook) → no score, no signals (TRX 5e) */
   if (r.status !== 'done'){ el.innerHTML = h + apivStatusPage(r); return; }
-  h += apivHeader(r, '<span class="lbl apiv-th-help">Hallo recommendation' + apivRecPop() + '</span>' + aivRecBadge(r.rec));
+  h += apivHeader(r, '');
   if (r.kind === 'lang'){
     const ov = apivOverall(r);
     h += '<div class="aiv-card"><div class="hd"><h2>Overall Language CEFR Score (' + r.code + ')</h2><div class="aiv-big" style="display:inline-flex;align-items:center;gap:6px">' + aivScore(ov) + apivCefrPop('apiv-ov-tip') + '</div></div></div>';
