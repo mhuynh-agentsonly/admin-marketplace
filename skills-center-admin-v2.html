@@ -814,6 +814,11 @@ input.tp-cat-cb:checked {
 @media (max-width: 900px) {
   .tp-filter-select { width: 100%; min-width: unset; }
 }
+/* 4 Dec: Completed AI Interview filter (collapsible; scrolls after 6 rows = 168px) */
+.tp-ai-hd { display:flex; align-items:center; justify-content:space-between; width:100%; background:none; border:0; padding:0; cursor:pointer; text-align:left; }
+.tp-ai-hd[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tp-ai-body { margin-top:12px; max-height:168px; overflow-y:auto; }
+.tp-ai-body[hidden] { display:none; }
 
 /* ── Agent Profile ── */
 .ap-label {
@@ -2284,6 +2289,16 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
           <!-- populated by buildSkillsTestFilter() -->
         </div>
       </div>
+      <hr class="border-[#E5E7EB]"/>
+      <!-- 4 Dec: "Completed AI Interview" (TRX Talent Pool Filters F1–F4): AI interview categories from Admin Skills Center,
+           counts = scored AI interviews only (Hire or Don't hire). Collapsed by default; list scrolls after 6 rows. -->
+      <div class="py-3 flex flex-col">
+        <button type="button" id="tp-ai-hd" class="tp-ai-hd" aria-expanded="false" aria-controls="tp-ai-body" onclick="toggleAiFilter()">
+          <span class="text-base text-[#030712] leading-[22px]">Completed AI Interview</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="tp-ai-body" class="tp-ai-body flex flex-col gap-2" hidden></div>
+      </div>
     </aside>
 
     <div class="flex-1 min-w-0">
@@ -2689,10 +2704,39 @@ const AGENTS = (function() {
   });
 })();
 
-const adminFilters = { categories: new Set(), sort: 'score', page: 1, perPage: 50 };
+const adminFilters = { categories: new Set(), aiCats: new Set(), sort: 'score', page: 1, perPage: 50 };
+/* 4 Dec: AI interview categories (Admin Skills Center › AI interview tests). Each agent's scored AI interviews (Hire or Don't hire);
+   Ended for cheating has no score, so it doesn't count. Counts match TRX F2: Customer service 64, Language 118, Sales 23, Technical support 41. */
+const AI_IV_CATS = ['Customer service', 'Language', 'Sales', 'Technical support'];
+AGENTS.forEach((a, i) => {
+  a.aiCats = [[11, 3, 64], [7, 0, 118], [13, 5, 23], [17, 9, 41]].reduce((out, m, k) => ((i * m[0] + m[1]) % 200 < m[2] ? out.concat(AI_IV_CATS[k]) : out), []);
+});
+function buildAiFilter() {
+  const box = document.getElementById('tp-ai-body'); if (!box) return;
+  box.innerHTML = AI_IV_CATS.map(cat => {
+    const n = AGENTS.filter(a => a.aiCats.includes(cat)).length, on = adminFilters.aiCats.has(cat);
+    return `<div class="flex items-center gap-2">
+      <label class="flex-1 flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" class="tp-ai-cb" value="${cat}"${on ? ' checked' : ''}/>
+        <span class="text-sm text-[#374151] leading-5">${cat}</span>
+      </label>
+      <span class="text-sm text-[#6B7280] whitespace-nowrap">(${n})</span>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.tp-ai-cb').forEach(cb => cb.addEventListener('change', () => {
+    if (cb.checked) adminFilters.aiCats.add(cb.value); else adminFilters.aiCats.delete(cb.value);
+    adminFilters.page = 1; renderAdmin();
+  }));
+}
+function toggleAiFilter(force) {
+  const hd = document.getElementById('tp-ai-hd'), box = document.getElementById('tp-ai-body'); if (!hd || !box) return;
+  const open = typeof force === 'boolean' ? force : box.hidden;
+  box.hidden = !open; hd.setAttribute('aria-expanded', String(open));
+}
 
 function buildAdminFilters() {
   buildSkillsTestFilter();
+  buildAiFilter();
   const sortEl = document.getElementById('admin-sort');
   if (sortEl) sortEl.addEventListener('change', e => { adminFilters.sort = e.target.value; renderAdmin(); });
 }
@@ -2842,9 +2886,11 @@ function hideTplSuggestions() {
 
 function resetAdminFilters() {
   adminFilters.categories.clear();
+  adminFilters.aiCats.clear();
   adminFilters.sort = 'score';
   adminFilters.page = 1;
   buildSkillsTestFilter();
+  buildAiFilter();
   renderAdmin();
 }
 
@@ -2857,7 +2903,8 @@ function renderAdmin() {
   const page = adminFilters.page || 1;
 
   let filtered = AGENTS.filter(a =>
-    selectedCats.size === 0 || (a.testCategories && a.testCategories.some(c => selectedCats.has(c)))
+    (selectedCats.size === 0 || (a.testCategories && a.testCategories.some(c => selectedCats.has(c)))) &&
+    (adminFilters.aiCats.size === 0 || (a.aiCats || []).some(c => adminFilters.aiCats.has(c)))   /* 4 Dec: AND with Completed AI Interview */
   );
 
   filtered.sort((a, b) => {
@@ -13104,6 +13151,19 @@ body.rm-on #rm-proto{display:block}
 #rm-proto .menu .apiv-p{display:none}
 body.apiv-p-prof #rm-proto .menu .apiv-p.prof,body.apiv-p-res #rm-proto .menu .apiv-p.res{display:flex}
 body.apiv-p-res #rm-proto .menu .rm-p{display:none}
+/* 4 Dec: Open in Hallo help text (TRX "Open in Hallo + help") */
+.apiv-oih{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.apiv-oih p{margin:0;width:220px;text-align:right;font-size:12px;line-height:16px;color:#6B7280}
+/* 4 Dec: icon-only Translate (DS Button Ghost Color, Icon Style=True, 40×40) + tooltip */
+.apiv-trw{position:relative;display:inline-flex}
+.apiv-trb{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;color:#007460;cursor:pointer}
+.apiv-trb:hover{background:#E9FEF9}
+.apiv-trb:focus-visible{outline:2px solid #00B081;outline-offset:2px}
+.apiv-trb.busy{cursor:default;color:#9CA3AF}
+.apiv-trtip{position:absolute;bottom:calc(100% + 6px);right:0;white-space:nowrap;background:#030712;color:#fff;font-size:12px;line-height:16px;font-weight:400;padding:6px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
+.apiv-trw:hover .apiv-trtip,.apiv-trb:focus-visible+.apiv-trtip{opacity:1}
+.apiv-spin{animation:apivSpin .8s linear infinite}
+@keyframes apivSpin{to{transform:rotate(360deg)}}
 #rm-proto .menu .apiv-p.h{display:none}
 body.apiv-p-prof #rm-proto .menu .apiv-p.h.prof,body.apiv-p-res #rm-proto .menu .apiv-p.h.res{display:block}
 #rm-proto .menu .sep{border-top:1px solid #F3F4F6;margin:4px 0}
@@ -13146,7 +13206,9 @@ const APIV_DATA = [
   { id:'hco', htype:'Health Care Outreach', name:'Health Care Outreach', types:['Speaking','Writing'], lang:'English (US)', code:'EN', cat:'Healthcare', status:'done', kind:'lang', date:'10/10/2026', dur:'26:17', speak:7.7, write:8.1, int:72, rec:'hire', link:true, hid:'28T8Hc9Po1Uv7Re3Qa2Zne7' },
   { id:'out', htype:'Outbound Sales', name:'Outbound Sales', types:['AI interview','Quiz'], lang:'Vietnamese', cat:'Sales', status:'done', kind:'ai', date:'09/10/2026', dur:'18:40', ai:7.8, int:68, rec:'premium', link:true, hid:'28T8Os6Lb4Mn8Cw1Ek9Zne7', fbLang:'vi' },
   { id:'code', htype:'Coding', name:'Coding', types:['Coding'], lang:'English (India)', cat:'Coding', status:'pending', date:'07/13/2026', dur:'42:10', int:20, link:true, hid:'28T8Cd3Jh7Pq5Ws9Fv4Zne7' },
-  { id:'csk', htype:'Writing', name:'English Writing', types:['Writing'], lang:'English (US)', cat:'Customer service', status:'ended', date:'06/02/2026', dur:'06:12', int:91, link:true, hid:'28T8Cs1Xe5Rt3Yu7Io6Zne7' }
+  /* 4 Dec: Hallo "Disqualified" (status set by Hallo, score still exists) is separate from "Ended for cheating" (no score) — TRX list 2 */
+  { id:'csk', htype:'Writing', name:'English Writing', types:['Writing'], lang:'English (US)', code:'EN', cat:'Customer service', status:'done', kind:'lang', disq:true, date:'06/02/2026', dur:'06:12', write:0.0, int:91, link:true, hid:'28T8Cs1Xe5Rt3Yu7Io6Zne7' },
+  { id:'srp', htype:'Standalone Interview (Sales)', name:'Sales Roleplay', types:['Roleplay'], lang:'English (US)', cat:'Sales', status:'ended', date:'12/01/2026', dur:'04:50', int:88, link:true, hid:'28T8Sr2Lq6Wm4Bn9Kd3Zne7' }
 ];
 /* 3 Dec: Hallo has no integrity level or overall % (AOP-9938) — only wouldBeFlaggedOverall + individual signals */
 function apivFlagged(r){ return r.status === 'done' && r.int != null && r.int >= 65; }   /* ended for cheating has no webhook, so no flag */
@@ -13191,9 +13253,9 @@ function apivTypeOpts(){ const s = new Set(); APIV_DATA.forEach(function(r){ s.a
 function apivIntOpts(){ return APIV_INT.filter(function(x){ return APIV_DATA.some(function(r){ return apivIntOf(r.int) === x[0]; }); }); }
 const APIV_QX = '<button type="button" class="ap-q-x" aria-label="Clear search" onclick="APIV.q=\'\';const i=document.getElementById(\'apiv-q\');i.value=\'\';this.hidden=true;apivRenderRows();i.focus()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>';
 const APIV_NOMATCH = 'media/6e5c29a06382.svg';
-const APIV_MS = { type:{ ph:'All types', search:true, label:'Type' }, integ:{ ph:'All Hallo flags', search:false, label:'Hallo flag', single:true } };
+const APIV_MS = { type:{ ph:'All types', search:true, label:'Type' }, integ:{ ph:'All results', search:false, label:'Hallo flag', single:true } };
 function apivSel(k){ return k === 'type' ? APIV.types : APIV.integ; }
-function apivOptList(k){ return k === 'type' ? apivTypeOpts().map(function(t){ return [t, t]; }) : [['all','All Hallo flags'],['flag','Flagged'],['noflag','Not flagged']]; }
+function apivOptList(k){ return k === 'type' ? apivTypeOpts().map(function(t){ return [t, t]; }) : [['all','All results'],['flag','Flagged'],['noflag','Not flagged']]; }
 
 function apivRenderTab(){
   const box = document.getElementById('ap-sc-aiv'); if (!box) return;
@@ -13250,7 +13312,7 @@ function apivScoreCell(r){
   const v = apivOverall(r);
   const att = r.attempts ? '<span class="apiv-mut">Retake · Attempt ' + r.attempts.length + ' of 2</span>' : '';   /* table always shows the latest attempt */
   const lt = r.attempts ? r.attempts[0] : null, v2 = lt ? (r.kind === 'lang' ? Math.round((lt.speak + lt.write) / 2 * 10) / 10 : lt.ai) : v;
-  return '<span class="apiv-sc">' + (v2.toFixed(1) + '/10' + (r.kind === 'lang' ? ' · ' + aivLvl(v2) : '')) + '</span>' + att;
+  return '<span class="apiv-sc">' + (v2.toFixed(1) + '/10' + (r.kind === 'lang' ? ' · ' + aivLvl(v2) : '')) + '</span>' + (r.disq ? '<span class="apiv-mut">Disqualified · cheating detected</span>' : '') + att;
 }
 function apivRenderRows(){
   const body = document.getElementById('apiv-body'); if (!body) return;
@@ -13294,7 +13356,7 @@ function apivAttReset(r){ const a = r.attempts[0]; r.att = 0; ['date','dur','spe
 function apivOpen(id){
   const r = APIV_DATA.find(function(x){ return x.id === id; }); if (!r) return;
   if (r.attempts && r.att){ apivAttReset(r); }
-  APIV.cur = r; APIV.res = 'ok'; APIV.secs = { 'apiv-integ':true, 'apiv-sys':true }; APIV.playing = null; APIV.tr = {}; APIV.crit = {};
+  APIV.cur = r; APIV.res = 'ok'; APIV.secs = { 'apiv-integ':true, 'apiv-sys':true }; APIV.playing = null; APIV.tr = {}; APIV.trBusy = null; APIV.crit = {};
   APIV.open = null;
   apivRenderResult(); go('agent-aiv-result');
 }
@@ -13314,10 +13376,11 @@ function apivCrumb(r){
     '<span style="font-size:14px;font-weight:500;color:#030712" aria-current="page">' + aivEsc(r.name) + '</span></nav>';
 }
 function apivScorePop(){
-  const rows=[['7.9/10 · B2','Completed. Language interviews show the score out of 10 + CEFR level; other interviews show a score out of 10.'],
+  const rows=[['7.9/10 · B2','Completed. Language interviews show the CEFR level + score; other interviews show a score out of 10.'],   /* 4 Dec: wording as DS Info popover "Score statuses" */
+    ['Ended for cheating','Hallo ended the interview for cheating, so there’s no score. The agent can retake it once.'],
     ['Video interview requested','The agent asked for a live video interview. Waiting for the agent to join.'],
     ['Score pending','The agent finished. Hallo is still scoring the interview (usually under a minute).'],
-    ['Ended for cheating','Hallo ended the interview because of proctoring warnings. No score; the agent can retake it once.']];
+    ['0.0/10 · A1 · Disqualified','Hallo detected cheating and disqualified the attempt. The score is still shown but can’t be trusted.']];
   return apivPop('apiv-tip-score','Overall score statuses','<p class="aiv-pop-p">What the Overall score column shows for each AI interview. These statuses are set by Marketplace from Hallo’s data.</p><div class="apiv-band">Overall score statuses</div><table class="aiv-pop-tb is-sig"><thead><tr><th>Shown as</th><th>Meaning</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</tbody></table>','l');
 }
 function apivRecPop(){
@@ -13343,7 +13406,7 @@ function apivHeader(r, rightBadge){
     '<div class="apiv-hd-line">' + apivMeta(r) + '</div>' +
     '<div class="apiv-hd-meta">' + when + ' · <span class="aiv-id" title="Hallo ID: ' + r.hid + '">Hallo ID ' + r.hid.slice(0, 4) + '…' + r.hid.slice(-4) + '<button type="button" class="aiv-copy" onclick="apivCopyId()" aria-label="Copy Hallo ID" title="Copy Hallo ID">' + AIV_IC.copy + '</button></span></div>' + apivAttSw(r) + '</div>' +
     (r.status === 'done'   /* Hallo's dashboardUrl only exists once the result is completed */
-      ? '<a href="https://app.hallo.ai/dashboard/assessments/' + r.hid + '" target="_blank" rel="noopener" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '">Open in Hallo' + APIV_EXT + '</a>'
+      ? '<div class="apiv-oih"><a href="https://app.hallo.ai/dashboard/assessments/' + r.hid + '" target="_blank" rel="noopener" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '">Open in Hallo' + APIV_EXT + '</a><p>Log in to Hallo first to open this result. Hallo links can’t be shared.</p></div>'   /* 4 Dec: help text (Mai, option A) */
       : '<span class="apiv-dis-wrap" tabindex="0" aria-describedby="apiv-dis-tip"><button type="button" disabled aria-disabled="true" class="' + DS.btnBase + ' ' + DS.btnOutline + ' ' + DS.btnSizeDefault + '" style="opacity:.5;pointer-events:none">Open in Hallo' + APIV_EXT + '</button><span class="apiv-dis-tip" id="apiv-dis-tip" role="tooltip">' + (r.status === 'ended' ? 'No Hallo result: Hallo ended this interview' : 'Available once Hallo has the result') + '</span></span>') + '</div>' +
     '</div>' +   /* 3 Dec: Hallo recommendation row removed (FIG-TRX Pia; PO) */
     (r.attempts && r.att > 0 ? '<div class="apiv-alert-n" role="status">' + APIV_RETAKE_IC + '<div><b>This is an earlier attempt</b><span>' + aivEsc((APIV.agent && APIV.agent.name ? APIV.agent.name.split(' ')[0] : 'The agent')) + ' retook this interview on ' + r.attempts[0].date + '. Their profile, Skills Center and the AI interviews table show attempt ' + r.attempts.length + '.</span></div></div>' : '');
@@ -13367,10 +13430,22 @@ const APIV_FB_VI = {
   speak:['Hãy thay đổi cấu trúc câu trong câu trả lời đầu tiên cho rõ ràng hơn, ví dụ: “Ở nhà, tôi thích nghe nhạc jazz và indie pop.”','Trong câu trả lời thứ hai, “juggling too work” chưa rõ nghĩa; “juggling tasks at work” diễn đạt đúng ý hơn.','Trong câu trả lời thứ tư, hãy mô tả vấn đề cụ thể hơn, ví dụ: “âm thanh bị lệch so với hình”.','Tốc độ nói và phát âm tốt trong phần đọc to; một vài âm cuối bị nuốt.'],
   write:['Viết hoa nhất quán, ví dụ “I” và tên trái cây ở đầu câu.','Kết thúc mọi câu trong email bằng dấu chấm.','Dùng cấu trúc câu đa dạng hơn trong bài blog để dễ đọc hơn.'],
   ai:[['Giải quyết vấn đề: ','Đề xuất giải pháp tạm thời và cho khách hàng mốc thời gian rõ ràng trong khi khắc phục nguyên nhân gốc.'],['Phù hợp văn hoá: ','Nêu cụ thể những điểm bạn trân trọng ở môi trường làm việc của TP và chúng phù hợp với cách làm việc của bạn ra sao.'],['Trải nghiệm khách hàng: ','Mô tả từng bước điều tra và cách bạn cập nhật thông tin cho khách hàng.']] };
+/* 4 Dec: Translate is back for admins (PDR 3 Dec, Pia), Personalized Feedback only. Icon-only ghost button like Hallo; tooltip
+   "Translate to English" / "Show original" (ours). Click swaps instantly (Hallo recording 4 Dec); Strengths, Weaknesses and the
+   conversation stay in the original language. Loading + failed are edge cases (TRX T10f/T10g), shown from the Prototype menu. */
 function apivTrOn(key){ return !!APIV.tr[key]; }
-function apivFbText(key, en, vi){ const r = APIV.cur; return r.fbLang === 'vi' ? vi : en; }   /* 3 Dec: shown in the assessment language — Hallo's API has no translations */
-function apivTrBtn(key){ const on = apivTrOn(key); return '<button type="button" class="aiv-tr' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Show original feedback' : 'Translate feedback') + '" title="' + (on ? 'Show original' : 'Translate feedback') + '" onclick="apivTranslate(\'' + key + '\')">' + AIV_IC.lang + '</button>'; }
-function apivTranslate(key){ APIV.tr[key] = !APIV.tr[key]; apivRerender(); }
+function apivCanTr(r){ return !!(r && r.fbLang && r.fbLang !== 'en'); }
+function apivFbText(key, en, vi){ const r = APIV.cur; return r.fbLang === 'vi' && !apivTrOn(key) ? vi : en; }
+function apivTrBtn(key){ if (!apivCanTr(APIV.cur)) return '';
+  const on = apivTrOn(key), busy = APIV.trBusy === key, tip = on ? 'Show original' : 'Translate to English';
+  return '<span class="apiv-trw"><button type="button" class="apiv-trb' + (busy ? ' busy' : '') + '" aria-pressed="' + on + '" aria-label="' + tip + '"' + (busy ? ' disabled aria-busy="true"' : '') + ' onclick="apivTranslate(\'' + key + '\')">' + (busy ? APIV_SPIN : AIV_IC.lang) + '</button>' + (busy ? '' : '<span class="apiv-trtip" role="tooltip">' + tip + '</span>') + '</span>'; }
+function apivTranslate(key){
+  if (APIV.trBusy) return;
+  if (APIV.trMode === 'fail' && !apivTrOn(key)){ apivTrErr(); return; }
+  if (APIV.trMode === 'slow' && !apivTrOn(key)){ APIV.trBusy = key; apivRerender(); setTimeout(function(){ APIV.trBusy = null; APIV.tr[key] = true; apivRerender(); }, 1500); return; }
+  APIV.tr[key] = !APIV.tr[key]; apivRerender(); }
+function apivTrErr(){ showToast('Couldn’t translate the feedback. Try again.'); const c = document.getElementById('toast-container'), t = c && c.lastElementChild; if (t){ t.classList.add('rm-toast-err'); const i = t.querySelector('.toast-icon'); if (i) i.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'; } }
+const APIV_SPIN = '<svg class="apiv-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
 function apivRerender(){ const y = window.scrollY; apivRenderResult(); window.scrollTo(0, y); }
 
 function apivLangSec(id, kind, avg, r){
@@ -13386,7 +13461,7 @@ function apivLangSec(id, kind, avg, r){
       '<div class="r"><div class="k">Overall score</div><div class="aiv-big">' + aivScore(avg) + apivCefrPop(id + '-tip') + '</div><div class="d">' + aivDesc(avg) + '</div></div></div>' +
     '<div class="aiv-sec"><div class="aiv-sech">Detailed skills</div>' + aivSkills(skills) + '</div>' +   /* 3 Dec: criteria dialog removed (Hallo's API has no criteria texts) */
     '<div class="aiv-sec">' + qHtml + '</div>' +
-    '<div class="aiv-sec"><div class="aiv-sech">Personalized Feedback</div><ul class="aiv-fb">' + fb.map(function(f){ return '<li>' + aivEsc(f) + '</li>'; }).join('') + '</ul></div>';
+    '<div class="aiv-sec"><div class="aiv-sech" style="justify-content:space-between">Personalized Feedback' + apivTrBtn(fbKey) + '</div><ul class="aiv-fb">' + fb.map(function(f){ return '<li>' + aivEsc(f) + '</li>'; }).join('') + '</ul></div>';
   return apivAcc(id, aivEsc(r.lang) + ' - ' + kind, '<span class="aiv-hsc"><span class="aiv-big" style="font-size:16px">' + aivScore(avg) + '</span>' + apivPassTag(avg) + '</span>', body);
 }
 function apivCriteria(kind){
@@ -13408,18 +13483,38 @@ function apivPlay(k){
   clearTimeout(APIV._pt); if (APIV.playing) APIV._pt = setTimeout(function(){ if (APIV.playing === k) apivPlay(k); }, 5000);
 }
 function apivCrToggle(el, i){ const c = el.parentNode; const on = !c.classList.contains('open'); c.classList.toggle('open', on); el.setAttribute('aria-expanded', String(on)); APIV.crit[i] = on; }
+/* 4 Dec: Hallo's Vietnamese AI interview (Mai's Hallo screenshots, 4 Dec). Summary is English in Hallo; Personalized Feedback is
+   Vietnamese with English labels, and translates to English; Strengths, Weaknesses and the conversation stay Vietnamese. */
+const APIV_AI_VI = {
+  summary:'The candidate demonstrates a general alignment with the company\'s work environment and values but could provide more specific examples to strengthen their culture fit. They show a reasonable understanding of customer experience excellence, detailing an approach to handle billing issues with a genuine attempt to resolve the problem. In problem solving, they address customer concerns with a clear plan, though they could benefit from more innovative and immediate strategies to maintain customer trust and satisfaction.',
+  qa:[['Tại sao bạn muốn làm việc tại TP?','Mình muốn làm việc tại TP bởi vì mình thích môi trường làm việc của TP và cách làm việc của TP.'],
+    ['Một khách hàng liên hệ với bạn vì họ bị tính phí gấp đôi cho cùng một giao dịch. Hãy giải thích các bước bạn sẽ thực hiện để điều tra vấn đề, giải quyết nó và đảm bảo khách hàng nhận được phản hồi phù hợp.','Mình sẽ hỏi lý do và quá trình họ bị tính phí gấp đôi cho giao dịch đó là gì và họ đã thanh toán bằng phương pháp nào để tìm hiểu được nguyên nhân gốc của vấn đề đó. Sau đó mình sẽ giải quyết vấn đề đó bằng cách truy cập vào thông tin thanh toán của khách hàng và có thể hoàn lại một phần phí cho giao dịch.']],
+  fbVi:[['Problem Solving: ','Để cải thiện kỹ năng giải quyết vấn đề, ứng viên nên phát triển hơn về cách tiếp cận sáng tạo và linh hoạt trong việc xử lý các tình huống khó khăn. Họ có thể nêu rõ các biện pháp tạm thời hoặc các giải pháp thay thế mà họ sẽ áp dụng trong khi chờ giải quyết vấn đề chính, cũng như cam kết về thời gian và các bước tiếp theo để giữ sự hài lòng của khách hàng.'],
+    ['Customer Experience Excellence: ','Ứng viên có thể cải thiện kỹ năng trải nghiệm khách hàng bằng cách mô tả chi tiết hơn các bước cụ thể trong quy trình điều tra và giải quyết vấn đề. Ví dụ, họ có thể nêu rõ cách họ sẽ liên lạc với các bộ phận liên quan để xác minh thông tin hoặc cách họ sẽ giữ liên lạc với khách hàng trong suốt quá trình giải quyết để cập nhật thông tin kịp thời.'],
+    ['Culture Fit: ','Để cải thiện khả năng phù hợp với văn hóa, ứng viên nên làm rõ hơn các đặc điểm cụ thể của môi trường làm việc tại TP mà họ yêu thích và cách nó hòa hợp với giá trị cá nhân của họ. Ví dụ, ứng viên có thể nói về cách TP thúc đẩy sự sáng tạo hoặc khuyến khích sự giao tiếp mở giữa các nhóm, và làm thế nào những điều này phù hợp với cách làm việc hiệu quả của họ.']],
+  fbEn:[['Problem Solving: ','To improve problem-solving skills, candidates should further develop their creative and flexible approaches to handling challenging situations. They could specify temporary measures or alternative solutions they would implement while waiting for the main issue to be resolved, as well as commit to timelines and next steps to ensure customer satisfaction.'],
+    ['Customer Experience Excellence: ','Candidates can improve customer experience skills by detailing the specific steps in the investigation and problem-resolution process. For example, they could describe how they would communicate with relevant departments to verify information or how they would maintain contact with customers throughout the resolution process to provide timely updates.'],
+    ['Culture Fit: ','To enhance cultural fit, candidates should clarify the specific attributes of the workplace environment in the company they favor and how it aligns with their personal values. For instance, candidates could discuss how the company fosters creativity or encourages open communication among teams, and how these elements resonate with their effective working style.']],
+  strengths:['Thích môi trường làm việc của TP, thể hiện sự quan tâm đến văn hóa công ty.','Có kế hoạch rõ ràng để giải quyết các vấn đề thanh toán của khách hàng.','Xử lý tình huống khó khăn với khách hàng bằng cách giải thích rõ ràng và cố gắng giải quyết vấn đề.'],
+  weak:['Chưa làm rõ các yếu tố cụ thể của môi trường làm việc mà họ yêu thích.','Thiếu chi tiết trong các bước điều tra và giải quyết vấn đề khách hàng.','Cần cải thiện khả năng cung cấp các giải pháp sáng tạo và linh hoạt hơn trong xử lý sự cố.'],
+  chat:[['Assistant','Chào bạn, rất vui được gặp bạn hôm nay! Cảm ơn bạn đã đến tham gia phỏng vấn. Hãy thoải mái, chúng ta sẽ cùng trò chuyện và tìm hiểu về nhau nhé.'],['User','OK.'],['Assistant','Tại sao bạn muốn làm việc tại TP?'],
+    ['User','Mình muốn làm việc tại TP bởi vì mình thích môi trường làm việc của TP và cách làm việc của TP.'],
+    ['Assistant','Một khách hàng liên hệ với bạn vì họ bị tính phí gấp đôi cho cùng một giao dịch. Hãy giải thích các bước bạn sẽ thực hiện để điều tra vấn đề, giải quyết nó và đảm bảo khách hàng nhận được phản hồi phù hợp.'],
+    ['User','Mình sẽ hỏi lý do và quá trình họ bị tính phí gấp đôi cho giao dịch đó là gì và họ đã thanh toán bằng phương pháp nào để tìm hiểu được nguyên nhân gốc của vấn đề đó. Sau đó mình sẽ giải quyết vấn đề đó bằng cách truy cập vào thông tin thanh toán của khách hàng và có thể hoàn lại một phần phí cho giao dịch.'],
+    ['Assistant','Rất tốt khi bạn có khả năng giao tiếp rõ ràng và trung thực với khách hàng. Cảm ơn bạn đã chia sẻ cách bạn sẽ xử lý tình huống khó khăn này. Đội ngũ tuyển dụng sẽ liên hệ với bạn về các bước tiếp theo.']] };
 function apivAiSec(r){
+  const VI = r.fbLang === 'vi' ? APIV_AI_VI : null;
   const scale = apivPop('apiv-ai-tip', 'AI interview score scale', '<div class="aiv-pop-t">AI Interview Score Scale</div><table class="aiv-pop-tb"><thead><tr><th>Rating</th><th>Score</th></tr></thead><tbody>' + AIV_RATE.map(function(x){ return '<tr><td>' + x[2] + '</td><td>' + x[0] + ' – ' + x[1] + '</td></tr>'; }).join('') + '</tbody></table>', 'r');
   const crit = AIV_AI.crit.map(function(c, i){ const on = !!APIV.crit[i];
     return '<div class="aiv-cr' + (on ? ' open' : '') + '"><button type="button" class="hd" aria-expanded="' + on + '" onclick="apivCrToggle(this,' + i + ')"><span class="nm">' + c[0] + '</span><span class="sc">' + c[1].toFixed(1) + '</span><span class="lb">' + aivRate(c[1]) + '</span>' + AIV_IC.chev + '</button>' +
-      '<div class="bd"><div>' + aivEsc(c[2]) + '</div><div class="aiv-cr-q"><div class="t"><b>Q' + (i + 1) + '.</b> ' + aivEsc(c[3]) + '</div>' +
-      '<div class="apiv-quote">' + aivEsc(APIV_AI_A[i] || '') + '</div></div></div></div>'; }).join('');   /* 3 Dec: transcript; recordings stay in Hallo */
-  const fbKey = 'apiv-ai-fb', fb = apivFbText(fbKey, AIV_AI.fb, APIV_FB_VI.ai);
-  const body = '<p class="aiv-sum-p">' + aivEsc(AIV_AI.summary) + '</p><div style="margin-top:12px">' + crit + '</div>' +
-    '<div class="aiv-sec" style="margin-top:20px"><div class="aiv-sech">Personalized Feedback</div><div class="apiv-crit-fb">' + fb.map(function(f){ return '<p><b>' + aivEsc(f[0]) + '</b>' + aivEsc(f[1]) + '</p>'; }).join('') + '</div></div>' +
-    '<div class="aiv-sec"><div class="aiv-sech">Candidate’s Strengths</div><ul class="aiv-fb">' + AIV_AI.strengths.map(function(x){ return '<li>' + aivEsc(x) + '</li>'; }).join('') + '</ul></div>' +
-    '<div class="aiv-sec"><div class="aiv-sech">Candidate’s Weaknesses</div><ul class="aiv-fb">' + AIV_AI.weak.map(function(x){ return '<li>' + aivEsc(x) + '</li>'; }).join('') + '</ul></div>' +
-    '<div class="aiv-sec"><div class="aiv-sech">Interview Conversation</div><div class="apiv-chat">' + AIV_AI.chat.map(function(m){ const me = m[0] === 'User';
+      '<div class="bd"><div>' + aivEsc(c[2]) + '</div><div class="aiv-cr-q"><div class="t"><b>Q' + (i + 1) + '.</b> ' + aivEsc(VI ? VI.qa[Math.min(i, 1)][0] : c[3]) + '</div>' +
+      '<div class="apiv-quote">' + aivEsc(VI ? VI.qa[Math.min(i, 1)][1] : (APIV_AI_A[i] || '')) + '</div></div></div></div>'; }).join('');   /* 3 Dec: transcript; recordings stay in Hallo */
+  const fbKey = 'apiv-ai-fb', fb = VI ? apivFbText(fbKey, VI.fbEn, VI.fbVi) : AIV_AI.fb;
+  const body = '<p class="aiv-sum-p">' + aivEsc(VI ? VI.summary : AIV_AI.summary) + '</p><div style="margin-top:12px">' + crit + '</div>' +
+    '<div class="aiv-sec" style="margin-top:20px"><div class="aiv-sech" style="justify-content:space-between">Personalized Feedback' + apivTrBtn(fbKey) + '</div><div class="apiv-crit-fb">' + fb.map(function(f){ return '<p><b>' + aivEsc(f[0]) + '</b>' + aivEsc(f[1]) + '</p>'; }).join('') + '</div></div>' +
+    '<div class="aiv-sec"><div class="aiv-sech">Candidate’s Strengths</div><ul class="aiv-fb">' + (VI || AIV_AI).strengths.map(function(x){ return '<li>' + aivEsc(x) + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="aiv-sec"><div class="aiv-sech">Candidate’s Weaknesses</div><ul class="aiv-fb">' + (VI || AIV_AI).weak.map(function(x){ return '<li>' + aivEsc(x) + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="aiv-sec"><div class="aiv-sech">Interview Conversation</div><div class="apiv-chat">' + (VI || AIV_AI).chat.map(function(m){ const me = m[0] === 'User';
       return me ? '<div class="apiv-msg out"><div class="bb">' + aivEsc(m[1]) + '</div><span class="av" aria-label="User" role="img">' + APIV_HEADPHONES + '</span></div>'
                 : '<div class="apiv-msg in"><span class="av" aria-label="Assistant" role="img">' + APIV_BOT + '</span><div class="bb">' + aivEsc(m[1]) + '</div></div>'; }).join('') + '</div></div>';
   return apivAcc('apiv-ai', 'AI Interview', '<span class="aiv-hsc"><span class="aiv-big">' + r.ai.toFixed(1) + '</span>' + scale + '<span class="aiv-rate">' + aivRate(r.ai) + '</span></span>', body);
@@ -13515,7 +13610,9 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ if (d
     item('prof', 'apiv-p-empty', 'No AI interviews yet (empty)', "apivProtoTab('empty')") +
     '<div class="h apiv-p res">AI interview result</div>' +
     item('res', 'apiv-p-rloading', 'Loading', "apivProtoRes('loading')") +
-    item('res', 'apiv-p-rerror', 'Failed to load', "apivProtoRes('error')"));
+    item('res', 'apiv-p-rerror', 'Failed to load', "apivProtoRes('error')") +
+    item('res', 'apiv-p-trslow', 'Translate: slow (loading)', "apivProtoTr('slow')") +
+    item('res', 'apiv-p-trfail', 'Translate: fails', "apivProtoTr('fail')"));
   const g = window.go; window.go = go = function(s){ const out = g.apply(this, arguments);
     const res = s === 'agent-aiv-result';
     document.body.classList.toggle('rm-on', s === 'agent-profile' || res);
@@ -13530,8 +13627,9 @@ function apivProtoTab(s){
   apivSetSub('aiv', true); apivRenderTab(); apivSyncProto();
 }
 function apivProtoRes(s){ APIV.res = APIV.res === s ? 'ok' : s; apivRenderResult(); apivSyncProto(); }
+function apivProtoTr(m){ APIV.trMode = APIV.trMode === m ? null : m; apivSyncProto(); }   /* 4 Dec: edge cases T10f / T10g; applied on the next Translate click */
 function apivSyncProto(){
-  [['apiv-p-loading', APIV.tab === 'loading'], ['apiv-p-error', APIV.tab === 'error'], ['apiv-p-empty', APIV.tab === 'empty'], ['apiv-p-rloading', APIV.res === 'loading'], ['apiv-p-rerror', APIV.res === 'error']].forEach(function(x){ const b = document.getElementById(x[0]); if (b) b.classList.toggle('on', x[1]); });
+  [['apiv-p-loading', APIV.tab === 'loading'], ['apiv-p-error', APIV.tab === 'error'], ['apiv-p-empty', APIV.tab === 'empty'], ['apiv-p-rloading', APIV.res === 'loading'], ['apiv-p-rerror', APIV.res === 'error'], ['apiv-p-trslow', APIV.trMode === 'slow'], ['apiv-p-trfail', APIV.trMode === 'fail']].forEach(function(x){ const b = document.getElementById(x[0]); if (b) b.classList.toggle('on', x[1]); });
 }
 </script>
 
