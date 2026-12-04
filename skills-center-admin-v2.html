@@ -12233,7 +12233,7 @@ button.aiv-info{border:none;background:none;padding:0;cursor:pointer}
 .aiv-sum .k{font-size:13px;color:#6B7280;margin-bottom:6px}
 .aiv-bar{height:8px;border-radius:999px;background:#F3F4F6;overflow:hidden}
 .aiv-bar i{display:block;height:100%;border-radius:999px;background:#5046E6}
-.aiv-sk{display:grid;grid-template-columns:150px minmax(0,360px) 70px;gap:16px;align-items:center;font-size:14px;color:#374151;padding:6px 0}
+.aiv-sk{display:grid;grid-template-columns:150px minmax(0,360px) 96px;gap:16px;align-items:center;font-size:14px;color:#374151;padding:6px 0}
 .aiv-sk .aiv-bar i{background:#818CF8} /* lighter indigo for the per-skill bars (Mai, 13 Nov) */
 .aiv-sum .l{max-width:612px} /* same right edge as the skill rows */
 .aiv-sk b{font-weight:500;color:#111827;text-align:right;white-space:nowrap}
@@ -12256,7 +12256,7 @@ button.aiv-info{border:none;background:none;padding:0;cursor:pointer}
 .aiv-sec{border-top:1px solid #E5E7EB;padding:20px 0 4px}
 .aiv-sec:last-child{padding-bottom:0}
 .aiv-sech{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#111827;margin-bottom:12px}
-.aiv-sec .aiv-sk{grid-template-columns:150px minmax(0,1fr) 70px}
+.aiv-sec .aiv-sk{grid-template-columns:150px minmax(0,1fr) 96px}
 .aiv-sec .aiv-q{border-top:none;padding:8px 0}
 .aiv-qh{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:#111827;margin-bottom:4px}
 .aiv-tr{display:inline-flex;border:none;background:none;padding:4px;border-radius:6px;color:#6B7280;cursor:pointer}
@@ -12510,7 +12510,7 @@ function aivCriteria(kind){ const S = aivScores(AIV.cur), list = (kind === 'Spea
     '<div class="ail-mf"><button type="button" class="' + DS.btnBase + ' ' + DS.btnOutline + ' h-10 px-4" onclick="aivCloseModal()">Close</button></div></div>';
   bd.addEventListener('mousedown', function(e){ if (e.target === bd) aivCloseModal(); });
   document.body.appendChild(bd); bd.querySelector('button').focus(); }
-function aivScore(s){ s = Math.max(0, Math.min(10, Math.round(s * 10) / 10)); return '<span>' + aivLvl(s) + '</span> <small>(' + s.toFixed(1) + ')</small>'; }
+function aivScore(s){ s = Math.max(0, Math.min(10, Math.round(s * 10) / 10)); return '<span>' + s.toFixed(1) + '/10 · ' + aivLvl(s) + '</span>'; }   /* 4 Dec (Mai): score format everywhere "7.4/10 · B2" (was "B2 (7.4)") */
 /* integrity signals (mock, deterministic per record) — shared by the list's Integrity flag and the detail page */
 function aivSignals(r){ const b = r.base; return { cheat: b < 7 ? 'Medium' : 'Low', eye: (r.id % 3 === 1) || b < 7, ai: b < 7 ? 72 : 10 + (r.id * 13) % 30, tabs: b < 7 ? 2 : (r.id % 4 === 0 ? 1 : 0), fs: 0, shots: 0 }; }
 /* Integrity flag: medium/high cheating risk or any reported action; an Ops override to "No cheating" clears it */
@@ -12650,7 +12650,7 @@ function aivOpen(id){ AIV.cur = AIV_DATA.find(function(r){ return r.id === id; }
 function aivAcc(id, title, right, body, open){
   return '<div class="aiv-card aiv-acc' + (open ? ' open' : '') + '" id="' + id + '"><button type="button" class="hd" aria-expanded="' + !!open + '" onclick="this.parentNode.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',this.parentNode.classList.contains(\'open\'));AIV.openSecs=AIV.openSecs||{};AIV.openSecs[\'' + id + '\']=this.parentNode.classList.contains(\'open\')"><h2>' + title + '</h2><span class="flex items-center gap-3">' + (right || '') + AIV_IC.chev + '</span></button><div class="bd">' + body + '</div></div>';
 }
-function aivSkills(list){ return list.map(function(s){ const v = Math.max(0, Math.min(10, s[1])); return '<div class="aiv-sk"><span>' + s[0] + '</span><div class="aiv-bar"><i style="width:' + (v * 10) + '%"></i></div><b>' + aivLvl(v) + ' (' + v.toFixed(1) + ')</b></div>'; }).join(''); }
+function aivSkills(list){ return list.map(function(s){ const v = Math.max(0, Math.min(10, s[1])); return '<div class="aiv-sk"><span>' + s[0] + '</span><div class="aiv-bar"><i style="width:' + (v * 10) + '%"></i></div><b>' + v.toFixed(1) + '/10 · ' + aivLvl(v) + '</b></div>'; }).join(''); }
 function aivSum(label, score, date){ return '<div class="aiv-sum"><div class="l"><div class="k">' + label + ' · ' + date + '</div><div class="aiv-bar"><i style="width:' + (score * 10) + '%"></i></div></div></div>'; } /* the score itself sits in the section header (visible when collapsed) */
 /* CEFR descriptor under the overall score. Hallo shows "Superior (Estimated)" for C1; the other labels are our guess until we see them in Hallo */
 function aivDesc(v){ return { C2:'Mastery', C1:'Superior', B2:'Advanced', B1:'Intermediate', A2:'Elementary' }[aivLvl(v)] + ' (Estimated)'; }
@@ -13099,6 +13099,11 @@ body.rm-on #rm-proto{display:block}
 .apiv-cur .bar i{display:block;height:100%;border-radius:999px;background:#5046E6}
 .apiv-alert-d{display:flex;flex-direction:column;gap:2px;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:14px;line-height:20px;color:#B91C1C}
 .apiv-alert-d b{font-weight:600}
+/* 4 Dec: Disqualified result (TRX T6/T6b/T6c) — DS Alert Destructive above the header card */
+.apiv-alert-dq{display:flex;gap:12px;align-items:flex-start;background:#FEF2F2;border:1px solid #EF4444;border-radius:8px;padding:16px;margin:0 0 24px}
+.apiv-alert-dq svg{flex-shrink:0;color:#B91C1C;margin-top:1px}
+.apiv-alert-dq b{display:block;font-size:16px;line-height:22px;font-weight:500;color:#030712}
+.apiv-alert-dq span{display:block;font-size:14px;line-height:20px;color:#374151;margin-top:4px}
 .apiv-ns{font-size:14px;font-weight:500;color:#6B7280}
 .apiv-dis-wrap{position:relative;display:inline-flex;cursor:not-allowed;outline:none}
 .apiv-dis-tip{position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:#030712;color:#fff;font-size:12px;line-height:16px;padding:6px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
@@ -13582,6 +13587,7 @@ function apivRenderResult(){
   }
   /* 3 Dec: "Ended for cheating" (iframe event hallo_assessment_user_cheating, no webhook) → no score, no signals (TRX 5e) */
   if (r.status !== 'done'){ el.innerHTML = h + apivStatusPage(r); return; }
+  if (r.disq) h += '<div class="apiv-alert-dq" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg><div><b>Cheating detected</b><span>Hallo detected signs of cheating during this assessment, so it was disqualified. The score below may not reflect the agent’s real ability.</span></div></div>';   /* 4 Dec: TRX T6 Disqualified (score still shown) */
   h += apivHeader(r, '');
   if (r.kind === 'lang'){
     const ov = apivOverall(r);
