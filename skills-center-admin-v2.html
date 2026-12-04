@@ -3052,6 +3052,8 @@ const adminSkills = (function seed() {
     { id: 'hotel-training',             name: 'Hotel Training',             category: 'Customer service',  engine: 'sim', simMode: 'audio_image', format: 'Interactive simulation', threshold: 80, duration: 15, status: 'Published', createdAt: '2026-05-12T09:30:00', proctored: false },
     { id: 'apple-order-entry',          name: 'Apple Order Entry',          category: 'Sales',             engine: 'sim', simMode: 'audio',       format: 'Interactive simulation', threshold: 80, duration: 10, status: 'Published', createdAt: '2026-05-11T14:15:00', proctored: false },
     { id: 'hotel-booking-annotation',   name: 'Hotel Booking Annotation',   category: 'Operations',        engine: 'sim', simMode: 'image',       format: 'Interactive simulation', threshold: 80, duration: 10, status: 'Published', createdAt: '2026-05-09T16:40:00', proctored: false },
+    { id: 'ai-english-sw',              name: 'English Speaking & Writing Interview', category: 'Language', engine: 'ai', aiAssessment: 'Speaking & Writing', aiLanguage: 'English (US)', threshold: null, duration: 30, status: 'Published', createdAt: '2026-05-30T09:00:00', proctored: true  },   /* 4 Dec: AI interview rows so the Test method filter has results */
+    { id: 'ai-cs-interview',            name: 'Customer Service Interview', category: 'Customer service',  engine: 'ai', aiAssessment: 'AO_Customer Service', aiLanguage: 'English (US)', threshold: null, duration: 15, status: 'Published', createdAt: '2026-05-28T10:00:00', proctored: true  },
     { id: 'content-moderation',         name: 'Content Moderation',         category: 'Data labeling',     typeformUrl: 'https://form.typeform.com/to/RqQBZmGX',  threshold: 80, duration: 20, status: 'Published', createdAt: '2026-04-04T10:00:00', proctored: false },
   ];
 })();
@@ -3200,8 +3202,8 @@ function updateListProcTrigger() {
   }
 }
 
-// ── Test method filter (multi-select, mirrors the category filter) ──
-const LIST_METHOD_OPTIONS = ['Typeform', 'Audio simulation', 'Image simulation', 'Audio & Image simulation', 'AI interview'];
+// ── Test method filter: single select, "All" first then A–Z (4 Dec, Mai) ──
+const LIST_METHOD_OPTIONS = ['AI interview', 'Audio & Image simulation', 'Audio simulation', 'Image simulation', 'Typeform'];
 function skillMethodLabel(s) {
   if (s.engine === 'ai') return 'AI interview';
   if (s.engine !== 'sim') return 'Typeform';
@@ -3234,12 +3236,12 @@ function renderListMethodFilter() {
   const sel = adminSkillsState.methodFilters;
   const checkSvg = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style="flex-shrink:0"><path d="M15 4.5L6.75 12.75L3 9" stroke="#007460" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const isAll = sel.size === 0;
-  optionsEl.innerHTML = `<button type="button" role="option" class="list-cat-item" aria-selected="${isAll}" onclick="event.stopPropagation(); clearListMethodFilters(true)"><span>All</span>${isAll ? checkSvg : ''}</button>` +
+  optionsEl.innerHTML = `<button type="button" role="option" class="list-cat-item" aria-selected="${isAll}" onclick="event.stopPropagation(); clearListMethodFilters()"><span>All</span>${isAll ? checkSvg : ''}</button>` +
     LIST_METHOD_OPTIONS.map(v => {
       const on = sel.has(v);
       return `<button type="button" role="option" class="list-cat-item" aria-selected="${on}" onclick="event.stopPropagation(); toggleListMethodValue('${v}')"><span>${v}</span>${on ? checkSvg : ''}</button>`;
     }).join('');
-  if (footerEl) footerEl.style.display = sel.size ? '' : 'none';
+  if (footerEl) footerEl.style.display = 'none';   /* single select: no "Clear selection" */
 }
 function listMethodRefresh() {
   adminSkillsState.page = 1;
@@ -3249,8 +3251,9 @@ function listMethodRefresh() {
 }
 function toggleListMethodValue(v) {
   const sel = adminSkillsState.methodFilters;
-  if (sel.has(v)) sel.delete(v); else sel.add(v);
+  sel.clear(); sel.add(v);   /* single select: picking one replaces the previous choice and closes the menu */
   listMethodRefresh();
+  closeListMethodFilter();
 }
 function removeListMethodFilter(v) { adminSkillsState.methodFilters.delete(v); listMethodRefresh(); }
 function clearListMethodFilters(keepOpen) {
@@ -3262,7 +3265,8 @@ function updateListMethodTrigger() {
   const pillsEl = document.getElementById('list-method-pills');
   if (!pillsEl) return;
   const sel = [...adminSkillsState.methodFilters];
-  if (!sel.length) { pillsEl.innerHTML = `<span style="color:#030712;font-size:14px;font-family:var(--font-sans)">All test methods</span>`; return; }
+  pillsEl.innerHTML = `<span style="color:#030712;font-size:14px;font-family:var(--font-sans)">${sel.length ? sel[0] : 'All test methods'}</span>`;
+  return;
   const extra = sel.length - 2;
   pillsEl.innerHTML = sel.slice(0, 2).map(v =>
     `<span class="list-cat-pill">${v}<button type="button" class="list-cat-pill-x" onclick="event.stopPropagation(); removeListMethodFilter('${v}')">×</button></span>`
@@ -4918,7 +4922,7 @@ function renderApProcFilter() {
 }
 
 // ── Test method filter (Typeform / AAS simulation modes) ──
-const AP_METHOD_OPTIONS = ['All', 'Typeform', 'Audio simulation', 'Image simulation', 'Audio & Image simulation'];
+const AP_METHOD_OPTIONS = ['All', 'Audio & Image simulation', 'Audio simulation', 'Image simulation', 'Typeform'];   /* "All" first, then A–Z */
 function apTestMethodLabel(t) {
   if (!t.simId) return 'Typeform';
   return SIM_REVIEWS[t.simId] ? SIM_REVIEWS[t.simId].modeLabel + ' simulation' : 'Simulation';
