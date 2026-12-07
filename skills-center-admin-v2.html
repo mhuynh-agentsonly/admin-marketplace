@@ -1766,8 +1766,8 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
     </div>
 
 
-    <!-- Data Modality / Task Type -->
-    <div>
+    <!-- Data Modality / Task Type: removed for all test methods (7 Dec, Pia) -->
+    <div hidden>
       <label class="block text-sm font-medium text-foreground mb-1.5">Data Modality / Task Type</label>
       <div class="relative" id="ats1-modality-wrap">
         <button type="button" id="ats1-modality-trigger"
@@ -8088,7 +8088,6 @@ function ats1PaintSelect(kind){
 function ats1Missing(){
   const miss = [];
   [['ats1-name', 'Test name'], ['ats1-desc', 'Description']].forEach(function(f){ const el = document.getElementById(f[0]); if (el && ats1FieldErr(el)) miss.push(f[1]); });
-  if (!ats1ModalityVal) miss.push('Data modality');
   const fm = document.getElementById('ats1-format'); if (fm && ats1FieldErr(fm)) miss.push('Format');
   if (ats1Engine === 'typeform'){ const u = document.getElementById('ats1-typeform-url'); if (u && !u.value.trim()) miss.push('Typeform form link'); else if (u && !ats1TypeformValid(u.value)) miss.push('a valid Typeform link'); }
   if (ats1Engine === 'ai'){ if (!AISX.a) miss.push('Assessment type'); if (!AISX.l) miss.push('Language'); }
@@ -8723,7 +8722,7 @@ function skillDetailsHTML(rec){
   const method = rec.engine === 'sim' ? (SIM_MODE_LABEL[rec.simMode] || 'Simulation') : (rec.engine === 'ai' ? 'AI interview' : 'Typeform');
   const rows = [
     ['Test name', rec.name], ['Status', '<span class="sk-st is-' + (rec.status === 'Published' ? 'pub' : 'draft') + '">' + simEsc(skillStatusLabel(rec.status)) + '</span>', true],
-    ['Description', rec.description || '—'], ['Data Modality / Task Type', rec.modality || (typeof inferSkillModality === 'function' ? inferSkillModality(rec) : '') || '—'],
+    ['Description', rec.description || '—'],
     ['Format', rec.format || 'Multiple Choice Questionnaire'], ['Test Method', method],
     ['Category', rec.category || '—'],  /* Proctoring row hidden — proctoring postponed (PO, 2026-10-28) */
     ['Passing threshold', (rec.stepThreshold != null ? rec.stepThreshold : (rec.threshold != null ? rec.threshold : 80)) + '%'], ['Estimated duration', (rec.duration || 20) + ' min']
@@ -10651,8 +10650,8 @@ function simPublish(){ skillWithLoading(document.getElementById('sim-primary'), 
       </div>
 
 
-      <!-- Data Modality / Task Type -->
-      <div>
+      <!-- Data Modality / Task Type: removed for all test methods (7 Dec, Pia) -->
+      <div hidden>
         <label for="atm-modality-trigger" class="block text-xs font-medium text-foreground mb-1.5">Data Modality / Task Type</label>
         <div class="relative" id="atm-modality-wrap">
           <input type="hidden" id="atm-modality" name="atm-modality" value="">
