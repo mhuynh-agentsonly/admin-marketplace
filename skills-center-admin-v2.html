@@ -13209,7 +13209,7 @@ const APIV_DATA = [
   { id:'hco', htype:'Health Care Outreach', name:'Health Care Outreach', types:['Speaking','Writing'], lang:'English (US)', code:'EN', cat:'Healthcare', status:'done', kind:'lang', date:'10/10/2026', dur:'26:17', speak:7.7, write:8.1, int:72, rec:'hire', link:true, hid:'28T8Hc9Po1Uv7Re3Qa2Zne7' },
   { id:'out', htype:'Outbound Sales', name:'Outbound Sales', types:['AI interview','Quiz'], lang:'Vietnamese', cat:'Sales', status:'done', kind:'ai', date:'09/10/2026', dur:'18:40', ai:7.8, int:68, rec:'premium', link:true, hid:'28T8Os6Lb4Mn8Cw1Ek9Zne7', fbLang:'vi' },
   { id:'code', htype:'Coding', name:'Coding', types:['Coding'], lang:'English (India)', cat:'Coding', status:'pending', date:'07/13/2026', dur:'42:10', int:20, link:true, hid:'28T8Cd3Jh7Pq5Ws9Fv4Zne7' },
-  /* 4 Dec: Hallo "Disqualified" (status set by Hallo, score still exists) is separate from "Ended for cheating" (no score) — TRX list 2 */
+  /* 10 Dec (Pia, AOP-9951): no "Disqualified" status. A flagged scored attempt keeps its score + red flag; "Ended for cheating" (no score) stays separate. disq = sample flagged result with the alert (TRX T6) */
   { id:'csk', htype:'Writing', name:'English Writing', types:['Writing'], lang:'English (US)', code:'EN', cat:'Customer service', status:'done', kind:'lang', disq:true, date:'06/02/2026', dur:'06:12', write:0.0, int:91, link:true, hid:'28T8Cs1Xe5Rt3Yu7Io6Zne7' },
   { id:'srp', htype:'Standalone Interview (Sales)', name:'Sales Roleplay', types:['Roleplay'], lang:'English (US)', cat:'Sales', status:'ended', date:'12/01/2026', dur:'04:50', int:88, link:true, hid:'28T8Sr2Lq6Wm4Bn9Kd3Zne7' }
 ];
@@ -13314,7 +13314,7 @@ function apivScoreCell(r){
   const v = apivOverall(r);
   const att = r.attempts ? '<span class="apiv-mut">Retake · Attempt ' + r.attempts.length + ' of 2</span>' : '';   /* table always shows the latest attempt */
   const lt = r.attempts ? r.attempts[0] : null, v2 = lt ? (r.kind === 'lang' ? Math.round((lt.speak + lt.write) / 2 * 10) / 10 : lt.ai) : v;
-  return '<span class="apiv-sc">' + (v2.toFixed(1) + '/10' + (r.kind === 'lang' ? ' · ' + aivLvl(v2) : '')) + '</span>' + (r.disq ? '<span class="apiv-mut">Disqualified · cheating detected</span>' : '') + att;
+  return '<span class="apiv-sc">' + ((v2 > 10 ? String(Math.round(v2)) : v2.toFixed(1) + '/10') + (r.kind === 'lang' ? ' · ' + aivLvl(v2) : '')) + '</span>' + att;
 }
 function apivRenderRows(){
   const body = document.getElementById('apiv-body'); if (!body) return;
@@ -13331,6 +13331,7 @@ function apivRenderRows(){
   }
   const q = APIV.q.trim().toLowerCase();
   let rows = APIV_DATA.filter(function(r){
+    if (r.status === 'video') return false;   /* Pia, AOP-9951 (10 Dec): video interview requests hidden while that workflow is on hold */
     if (q && r.name.toLowerCase().indexOf(q) < 0) return false;
     if (APIV.types.size && !APIV.types.has(r.htype)) return false;
     if (APIV.integ.size && (APIV.integ.has('flag') !== apivFlagged(r))) return false;
@@ -13378,11 +13379,10 @@ function apivCrumb(r){
     '<span style="font-size:14px;font-weight:500;color:#030712" aria-current="page">' + aivEsc(r.name) + '</span></nav>';
 }
 function apivScorePop(){
-  const rows=[['7.9/10 · B2','Completed. Language interviews show the CEFR level + score; other interviews show a score out of 10.'],   /* 4 Dec: wording as DS Info popover "Score statuses" */
+  const rows=[['7.9/10 · B2','Completed. Language interviews show the score out of 10 + CEFR level; other interviews show a score out of 10. Scores above 10 (Hallo sends no max) show the number only, e.g. “47”.'],   /* 4 Dec: wording as DS Info popover "Score statuses" */
     ['Ended for cheating','Hallo ended the interview for cheating, so there’s no score. The agent can retake it once.'],
-    ['Video interview requested','The agent asked for a live video interview. Waiting for the agent to join.'],
     ['Score pending','The agent finished. Hallo is still scoring the interview (usually under a minute).'],
-    ['0.0/10 · A1 · Disqualified','Hallo detected cheating and disqualified the attempt. The score is still shown but can’t be trusted.']];
+    ['Red flag next to the score','Flagged by Hallo: Hallo flagged possible cheating. The score is kept; check the Anti-Cheating Monitor on the result page before relying on it.']];
   return apivPop('apiv-tip-score','Overall score statuses','<p class="aiv-pop-p">What the Overall score column shows for each AI interview. These statuses are set by Marketplace from Hallo’s data.</p><div class="apiv-band">Overall score statuses</div><table class="aiv-pop-tb is-sig"><thead><tr><th>Shown as</th><th>Meaning</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</tbody></table>','l');
 }
 function apivPop(id, label, html, side){ return '<span class="aiv-info apiv-help" tabindex="0" role="button" aria-label="' + label + '" aria-describedby="' + id + '" onclick="event.stopPropagation()">' + APIV_HELP + '<span class="aiv-pop' + (side ? ' is-' + side : '') + '" role="tooltip" id="' + id + '">' + html + '</span></span>'; }
@@ -13540,7 +13540,7 @@ function apivRenderResult(){
   }
   /* 3 Dec: "Ended for cheating" (iframe event hallo_assessment_user_cheating, no webhook) → no score, no signals (TRX 5e) */
   if (r.status !== 'done'){ el.innerHTML = h + apivStatusPage(r); return; }
-  if (r.disq) h += '<div class="apiv-alert-dq" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg><div><b>Cheating detected</b><span>Hallo detected signs of cheating during this assessment, so it was disqualified. The score below may not reflect the agent’s real ability.</span></div></div>';   /* 4 Dec: TRX T6 Disqualified (score still shown) */
+  if (r.disq) h += '<div class="apiv-alert-dq" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg><div><b>Flagged by Hallo</b><span>Hallo flagged possible cheating in this interview. The score is kept: check the Anti-Cheating Monitor below and the evidence in Hallo before you rely on it.</span></div></div>';   /* 10 Dec (Pia, AOP-9951): TRX T6 Flagged by Hallo (score kept) */
   h += apivHeader(r, '');
   if (r.kind === 'lang'){
     const ov = apivOverall(r);
