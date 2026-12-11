@@ -13450,11 +13450,13 @@ function apivLangSec(id, kind, avg, r){
   if (kind === 'Speaking') qHtml = '<div class="aiv-qh"><span>Speaking assessment questions</span></div>' + AIV_SPEAK_Q.map(function(q, i){   /* 3 Dec: transcript instead of the audio player */
     return '<div class="aiv-q" style="display:block"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(q) + '</div><div class="apiv-quote">' + aivEsc(APIV_SPEAK_A[i] || '') + '</div></div>'; }).join('');
   else qHtml = '<div class="aiv-qh"><span>Writing assessment questions</span></div>' + AIV_WRITE_Q.map(function(w, i){ return '<div class="aiv-q" style="display:block"><div><span class="n">Q' + (i + 1) + '.</span> ' + aivEsc(w.q) + '</div><div class="apiv-quote">' + aivEsc(w.a) + '</div><div class="aiv-wc">' + w.w + ' words</div></div>'; }).join('');
+  const fbKey = id + '-fb', fb = apivFbText(fbKey, kind === 'Speaking' ? AIV_SPEAK_FB : AIV_WRITE_FB, kind === 'Speaking' ? APIV_FB_VI.speak : APIV_FB_VI.write);
   const body =
     '<div class="aiv-ovs"><div class="l"><div class="aiv-bar"><i style="width:' + (avg * 10) + '%"></i></div><div class="d">' + r.date + '</div></div>' +
       '<div class="r"><div class="k">Overall score</div><div class="aiv-big">' + aivScore(avg) + apivCefrPop(id + '-tip') + '</div><div class="d">' + aivDesc(avg) + '</div></div></div>' +
     '<div class="aiv-sec"><div class="aiv-sech">Detailed skills</div>' + aivSkills(skills) + '</div>' +   /* 3 Dec: criteria dialog removed (Hallo's API has no criteria texts) */
-    '<div class="aiv-sec">' + qHtml + '</div>';   /* 11 Dec (Mai): no per-part Personalized Feedback; one section for the whole interview (apivFbSec) */
+    '<div class="aiv-sec">' + qHtml + '</div>' +
+    '<div class="aiv-sec"><div class="aiv-sech" style="justify-content:space-between">Personalized Feedback' + apivTrBtn(fbKey) + '</div><ul class="aiv-fb">' + fb.map(function(f){ return '<li>' + aivEsc(f) + '</li>'; }).join('') + '</ul></div>';
   return apivAcc(id, aivEsc(r.lang) + ' - ' + kind, '<span class="aiv-hsc"><span class="aiv-big" style="font-size:16px">' + aivScore(avg) + '</span>' + apivPassTag(avg) + '</span>', body);
 }
 function apivCloseModal(){ const m = document.getElementById('apiv-modal'); if (m) m.remove(); clearInterval(APIV._vt); }
@@ -13485,7 +13487,9 @@ function apivAiSec(r){
     return '<div class="aiv-cr' + (on ? ' open' : '') + '"><button type="button" class="hd" aria-expanded="' + on + '" onclick="apivCrToggle(this,' + i + ')"><span class="nm">' + c[0] + '</span><span class="sc">' + c[1].toFixed(1) + '</span><span class="lb">' + aivRate(c[1]) + '</span>' + AIV_IC.chev + '</button>' +
       '<div class="bd"><div>' + aivEsc(c[2]) + '</div><div class="aiv-cr-q"><div class="t"><b>Q' + (i + 1) + '.</b> ' + aivEsc(VI ? VI.qa[Math.min(i, 1)][0] : c[3]) + '</div>' +
       '<div class="apiv-quote">' + aivEsc(VI ? VI.qa[Math.min(i, 1)][1] : (APIV_AI_A[i] || '')) + '</div></div></div></div>'; }).join('');   /* 3 Dec: transcript; recordings stay in Hallo */
+  const fbKey = 'apiv-ai-fb', fb = VI ? apivFbText(fbKey, VI.fbEn, VI.fbVi) : AIV_AI.fb;
   const body = '<p class="aiv-sum-p">' + aivEsc(VI ? VI.summary : AIV_AI.summary) + '</p><div style="margin-top:12px">' + crit + '</div>' +
+    '<div class="aiv-sec" style="margin-top:20px"><div class="aiv-sech" style="justify-content:space-between">Personalized Feedback' + apivTrBtn(fbKey) + '</div><div class="apiv-crit-fb">' + fb.map(function(f){ return '<p><b>' + aivEsc(f[0]) + '</b>' + aivEsc(f[1]) + '</p>'; }).join('') + '</div></div>' +
     '<div class="aiv-sec"><div class="aiv-sech">Candidate’s Strengths</div><ul class="aiv-fb">' + (VI || AIV_AI).strengths.map(function(x){ return '<li>' + aivEsc(x) + '</li>'; }).join('') + '</ul></div>' +
     '<div class="aiv-sec"><div class="aiv-sech">Candidate’s Weaknesses</div><ul class="aiv-fb">' + (VI || AIV_AI).weak.map(function(x){ return '<li>' + aivEsc(x) + '</li>'; }).join('') + '</ul></div>' +
     '<div class="aiv-sec"><div class="aiv-sech">Interview Conversation</div><div class="apiv-chat">' + (VI || AIV_AI).chat.map(function(m){ const me = m[0] === 'User';
@@ -13493,23 +13497,6 @@ function apivAiSec(r){
                 : '<div class="apiv-msg in"><span class="av" aria-label="Assistant" role="img">' + APIV_BOT + '</span><div class="bb">' + aivEsc(m[1]) + '</div></div>'; }).join('') + '</div></div>';
   return apivAcc('apiv-ai', 'AI Interview', '<span class="aiv-hsc"><span class="aiv-big">' + r.ai.toFixed(1) + '</span>' + scale + '<span class="aiv-rate">' + aivRate(r.ai) + '</span></span>', body);
 }
-/* 11 Dec (Mai): ONE Personalized Feedback section for the whole interview, same as the agent's Feedback card (Pia, AOP-9950 42483):
-   Hallo's overall improvements as a plain list in Hallo's order, after the part sections and before the Anti-Cheating Monitor.
-   Hidden when Hallo sends none. Translate (admin only) sits in its header. */
-function apivFbItems(r){
-  const key = 'apiv-fb', out = [];
-  const add = function(en, vi){ apivFbText(key, en, vi || en).forEach(function(f){ const t = Array.isArray(f) ? f[0] + f[1] : f; if (out.indexOf(t) < 0) out.push(t); }); };
-  if (r.kind === 'lang'){ if (r.speak != null) add(AIV_SPEAK_FB, APIV_FB_VI.speak); if (r.write != null) add(AIV_WRITE_FB, APIV_FB_VI.write); }
-  else { const VI = r.fbLang === 'vi' ? APIV_AI_VI : null; if (VI) add(VI.fbEn, VI.fbVi); else add(AIV_AI.fb); }
-  return out; }
-function apivFbSec(r){
-  const items = apivFbItems(r); if (!items.length) return '';
-  const open = APIV.secs['apiv-fb'] !== false;
-  return '<div class="aiv-card aiv-acc' + (open ? ' open' : '') + '" id="apiv-fb"><div class="hd aiv-hd2" style="cursor:pointer" onclick="if(!event.target.closest(\'.apiv-trw\'))apivSecToggle(\'apiv-fb\')">' +
-    '<div class="flex items-center gap-2"><h2>Personalized Feedback</h2></div>' +
-    '<div class="flex items-center gap-3">' + apivTrBtn('apiv-fb') +
-    '<button type="button" class="aiv-chev" aria-expanded="' + open + '" aria-label="Toggle personalized feedback" onclick="event.stopPropagation();apivSecToggle(\'apiv-fb\')">' + AIV_IC.chev + '</button></div></div>' +
-    '<div class="bd"><ul class="aiv-fb">' + items.map(function(f){ return '<li>' + aivEsc(f) + '</li>'; }).join('') + '</ul></div></div>'; }
 function apivQuizSec(){
   const pts = AIV_QUIZ.reduce(function(s, q){ return s + q[1]; }, 0), max = AIV_QUIZ.length * 5, sc = Math.round(pts / max * 1000) / 100;
   const body = AIV_QUIZ.map(function(q, i){ return '<div class="aiv-qz"><div class="q">Q' + (i + 1) + '.&nbsp; ' + aivEsc(q[0]) + '</div><div class="a"><span class="aiv-rd" aria-hidden="true"></span>' + q[1] + ' - ' + AIV_LIKERT[q[1]] + '</div></div>'; }).join('');
@@ -13563,7 +13550,7 @@ function apivRenderResult(){
   } else {
     h += apivAiSec(r) + apivQuizSec();
   }
-  h += apivFbSec(r) + apivIntegSec(r) + apivSysSec(r);
+  h += apivIntegSec(r) + apivSysSec(r);
   el.innerHTML = h;
 }
 function apivRetryRes(){ APIV.res = 'loading'; apivRenderResult(); apivSyncProto(); setTimeout(function(){ if (APIV.res === 'loading'){ APIV.res = 'ok'; apivRenderResult(); apivSyncProto(); } }, 1200); }
