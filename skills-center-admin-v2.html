@@ -8104,6 +8104,7 @@ function ats1Update(){
   const miss = ats1Missing(), ok = !miss.length;
   btn.disabled = !ok; btn.style.opacity = ok ? '1' : '0.4'; btn.style.cursor = ok ? 'pointer' : 'not-allowed';
   btn.title = ok ? '' : 'Complete the required fields: ' + miss.join(', ') + '.';
+  if (typeof skillSyncCreateLabel === 'function') skillSyncCreateLabel();
   atsProtoRender();
 }
 function ats1SetSelect(kind, val){
@@ -8568,6 +8569,14 @@ function skillSetHeading(sectionId, text){
   const h1 = sec.querySelector('.mb-6 h1'); if (h1) h1.textContent = text;
   const bc = sec.querySelector('nav[aria-label="Breadcrumb"] span.text-foreground'); if (bc) bc.textContent = text;
 }
+/* Editing an AI interview test: no second step, so the button publishes (Figma AI9c, 31 Dec); other methods continue to step 2 */
+function skillSyncCreateLabel(){
+  const ed = !!window._editingSkillId, pub = ed && ats1Engine === 'ai', b = document.getElementById('ats1-create');
+  if (!b || b.dataset.loading) return;
+  skillCreateLabel(pub ? 'Publish' : (ed ? 'Continue' : 'Create test'));
+  const ic = b.querySelector('svg'); if (ic) ic.style.display = pub ? 'none' : '';
+}
+function skillFormatDefault(rec){ return rec.engine === 'ai' ? 'AI interview' : 'Multiple Choice Questionnaire'; }
 function skillCreateLabel(txt){
   const b = document.getElementById('ats1-create'); if (!b) return;
   for (let i = 0; i < b.childNodes.length; i++){ if (b.childNodes[i].nodeType === 3 && b.childNodes[i].textContent.trim()){ b.childNodes[i].textContent = '\n        ' + txt + '\n        '; break; } }
@@ -8578,7 +8587,7 @@ function skillHeadings(){
   skillSetHeading('add-test-step2', window._ats2Viewing ? 'View Skills Test' : (ed ? 'Edit Skills Test' : 'Add Skills Test'));
   skillSetHeading('add-sim', window._simView ? 'View Skills Test' : (ed ? 'Edit Simulation' : 'Create Simulation'));
   const su = document.querySelector('#add-test-step2 .mb-6 p'); if (su) su.style.display = window._ats2Viewing ? 'none' : '';
-  skillCreateLabel(ed ? 'Continue' : 'Create test');
+  skillSyncCreateLabel();
   if (typeof skillInviteBtn === 'function') skillInviteBtn();
 }
 /* View Skills Test header › "Invite agents" (Mai 18 Nov: breadcrumb Skills Center › Test › Invite agents must be reachable from the test page).
@@ -8615,7 +8624,7 @@ function skillEdit(id){
   go('add-test-step1');
   ats1SetText('ats1-name', rec.name || '', 60);
   ats1SetText('ats1-desc', rec.description || '', 100);
-  ats1SetText('ats1-format', rec.format !== undefined ? (rec.format || '') : 'Multiple Choice Questionnaire', 60);
+  ats1SetText('ats1-format', rec.format !== undefined ? (rec.format || '') : skillFormatDefault(rec), 60);
   ats1SetSelect('modality', rec.modality !== undefined ? (rec.modality || '') : (typeof inferSkillModality === 'function' ? (inferSkillModality(rec) || '') : ''));
   ats1SetSelect('cat', rec.category || '');
   document.querySelectorAll('input[name="ats1-proctor"]').forEach(function(r){ r.checked = rec.proctored ? r.value === 'yes' : r.value === 'no'; });
@@ -8741,11 +8750,11 @@ function skillDetailsHTML(rec){
   const rows = [
     ['Test name', rec.name || '—'], ['Status', '<span class="sk-st is-' + (rec.status === 'Published' ? 'pub' : 'draft') + '">' + simEsc(skillStatusLabel(rec.status)) + '</span>', true],
     ['Description', rec.description || '—'],
-    ['Format', rec.format || (rec.format === undefined ? 'Multiple Choice Questionnaire' : '—')], ['Test Method', method],
+    ['Format', rec.format || (rec.format === undefined ? skillFormatDefault(rec) : '—')], ['Test Method', method],
     ['Category', rec.category || '—'],  /* Proctoring row hidden — proctoring postponed (PO, 2026-10-28) */
     ['Passing threshold', rec.stepThreshold != null ? rec.stepThreshold + '%' : (rec.threshold != null ? rec.threshold + '%' : (rec.stepThreshold === undefined ? '80%' : '—'))], ['Estimated duration', rec.duration ? rec.duration + ' min' : (rec.stepThreshold === undefined ? '20 min' : '—')]
   ];
-  if (rec.engine === 'ai'){ rows.splice(rows.length - 2, 1); rows.splice(rows.findIndex(function(r){ return r[0] === 'Format'; }), 1); rows.push(['Type', rec.aiAssessment || '—'], ['Language', rec.aiLanguage || '—']); }
+  if (rec.engine === 'ai') rows.splice(rows.length - 2, 1, ['Type', rec.aiAssessment || '—'], ['Language', rec.aiLanguage || '—']); /* no passing threshold; same order as Figma AI7c */
   else if (rec.engine !== 'sim') rows.push(['Typeform form link', rec.typeformUrl ? '<a href="' + simEsc(rec.typeformUrl) + '" target="_blank" rel="noopener">' + simEsc(rec.typeformUrl) + '</a>' : '—', true]);
   return '<div class="sk-details"><div class="sum-h">Test details</div><div class="sk-grid">' +
     rows.map(function(r){ return '<div class="sk-item"><div class="sk-l">' + r[0] + '</div><div class="sk-v">' + (r[2] ? r[1] : simEsc(r[1])) + '</div></div>'; }).join('') +
