@@ -1276,7 +1276,7 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
     <!-- Left panel: indigo -->
     <div class="flex-shrink-0 flex flex-col justify-center gap-3 bg-[#818CF8]"
          style="width:50%; padding-left:clamp(24px,6vw,85px); padding-right:clamp(24px,4vw,60px)">
-      <h1 class="text-4xl font-medium text-gray-950 leading-tight">Skills Center<span class="au-vo">View only</span></h1>
+      <h1 class="text-4xl font-medium text-gray-950 leading-tight">Skills Center<span class="au-vo" tabindex="0" data-tip="Ask a Super Admin if you need to make changes.">View only</span></h1>
       <p class="text-xl text-gray-950 leading-7 max-w-sm">Create and manage skill tests that help agents qualify for project opportunities.</p>
     </div>
     <!-- Right panel: colorful tile mosaic + mascot -->
@@ -1554,7 +1554,7 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
        class="text-primary-700 hover:text-primary-800 font-medium hover:underline underline-offset-2">Skills Center</a>
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     <span class="text-foreground font-medium">AI Assistant Library</span>
-    <span class="au-vo">View only</span>
+    <span class="au-vo" tabindex="0" data-tip="Ask a Super Admin if you need to make changes.">View only</span>
   </nav>
   <div class="flex items-start justify-between gap-4 mb-6 flex-wrap">
     <div>
@@ -2070,7 +2070,7 @@ input[type="radio"], input[type="checkbox"] { accent-color:#007460; }
     <!-- Left panel: mint green -->
     <div class="flex-shrink-0 flex flex-col justify-center gap-3"
          style="width:50%; background:#50e5ba; padding-left:clamp(24px,6vw,85px); padding-right:clamp(24px,4vw,60px)">
-      <div style="font-size:36px; font-family:'DM Sans',sans-serif; font-weight:500; color:#030712; line-height:1.2">Talent Pool<span class="au-vo">View only</span></div>
+      <div style="font-size:36px; font-family:'DM Sans',sans-serif; font-weight:500; color:#030712; line-height:1.2">Talent Pool<span class="au-vo" tabindex="0" data-tip="Ask a Super Admin if you need to make changes.">View only</span></div>
       <div style="font-size:18px; line-height:28px; color:#030712; font-weight:400; max-width:380px">
         Browse and filter agents by country, domain expertise, years of experience, and more to quickly find the right talent for your needs.
       </div>
@@ -4348,7 +4348,7 @@ function renderAgentProfile(agent) {
       <span style="font-size:14px;font-weight:500;color:#007460;cursor:pointer" onclick="go('admin-talent-pool')" class="hover:underline">Search Results</span>
       ${chevSvg}
       <span style="font-size:14px;font-weight:500;color:#030712">Agent Profile</span>
-      <span class="au-vo">View only</span>
+      <span class="au-vo" tabindex="0" data-tip="Ask a Super Admin if you need to make changes.">View only</span>
     </div>
 
     <!-- Page title -->
@@ -14037,10 +14037,12 @@ textarea.au-in{height:auto;min-height:88px;resize:vertical}
 .au-mv li{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start;padding:16px}.au-mv li>div>b{font-weight:500}
 .au-mv li+li{border-top:1px solid #E5E7EB}
 
-.au-tt{position:fixed;z-index:400;max-width:260px;padding:6px 12px;border-radius:6px;background:#030712;color:#fff;font:400 12px/16px 'DM Sans',sans-serif;pointer-events:none}
+.au-tt{position:fixed;z-index:400;max-width:300px;padding:8px 12px;border-radius:8px;background:#030712;color:#F9FAFB;font:500 12px/16px 'DM Sans',sans-serif;pointer-events:none}
+.au-tt::after{content:'';position:absolute;left:var(--ax,50%);bottom:-6px;margin-left:-8px;border:8px solid transparent;border-top:6px solid #030712;border-bottom:0}
+.au-tt.below::after{bottom:auto;top:-6px;border-top:0;border-bottom:6px solid #030712}
 /* View only badge: Multiply blend, so it takes on the colour behind it */
-.au-vo{display:none;vertical-align:middle;margin-left:12px;padding:2px 12px;border-radius:999px;background:#E5E7EB;mix-blend-mode:multiply;color:#030712;font:500 14px/20px 'DM Sans',sans-serif;letter-spacing:0;white-space:nowrap}
-:is(#admin-ai-library,#agent-profile) .au-vo{margin:-2px 0 -2px 4px}
+.au-vo{display:none;vertical-align:middle;margin-left:12px;padding:4px 16px;border-radius:999px;background:#E5E7EB;mix-blend-mode:multiply;color:#374151;font:500 14px/20px 'DM Sans',sans-serif;letter-spacing:0;white-space:nowrap}
+:is(#admin-ai-library,#agent-profile) .au-vo{margin:-4px 0 -4px 4px}
 
 /* no access: DS Error Screens */
 .au-no{display:flex;flex-direction:column;align-items:center;padding:96px 0;text-align:center}
@@ -14319,7 +14321,7 @@ const SA = 'Super Admin', LV = ['No access','View','Edit'], DAY = 864e5, days = 
 const AREAS = [{k:'tp', n:'Talent Pool'}, {k:'sc', n:'Skills Center'}];
 const SCREEN_AREA = {'downloads':'tp','talent-pool-landing':'tp','admin-talent-pool':'tp','agent-profile':'tp','agent-aiv-result':'tp','admin-ai-interviews':'tp','admin-ai-interview':'tp','admin-skills-center':'sc','admin-skills-center-form':'sc','admin-invite':'sc','admin-ai-library':'sc','add-test-step1':'sc','add-test-step2':'sc','add-sim':'sc'};
 const CX = `<button type="button" class="au-cx" aria-label="Clear search" onclick="AU.clearSearch(event,this)">${ic('x')}</button>`;
-const DOMAINS = ['agentsonly.com','tp.com'], HASACCT = ['alex.kim@tp.com'], LIM = {name:60, d:150};
+const DOMAINS = ['agentsonly.com','tp.com'], HASACCT = ['alex.kim@tp.com'], LIM = {name:60, d:150, why:150};
 let seq = 20;
 function fresh(){
   const S = 'Shey Doe', K = 'Kevin Tran', u = (id,n,e,role,by,s,exp) => ({id,n,e,role,by,s:s||'Active',exp});
@@ -14450,10 +14452,10 @@ function deniedPage(){
 const err = t => `<div class="au-e" role="alert">${t}</div>`;
 const fld = (l, k, e, o={}) => `<label class="au-fl"><span class="au-l">${l}</span><input class="au-in ${e?'bad':''}" type="${o.type||'text'}" data-i="${k}" value="${esc(({M,A,S})[k[0]][k.slice(2)])}" placeholder="${esc(o.ph||'')}" autocomplete="off" aria-invalid="${!!e}">${e?err(e):o.h?`<span class="au-h">${o.h}</span>`:''}</label>`;
 /* People can type past the limit but can't save. The counter only shows once they're over it. */
-const over = k => tidy(M[k]).length > LIM[k];
-function lfld(l, k, e, ph, area){
-  const o = over(k), m = o ? `${l.replace(' (Optional)','')} must be ${LIM[k]} characters or fewer.` : e, at = `class="au-in ${m?'bad':''}" data-i="M.${k}" placeholder="${esc(ph)}" aria-invalid="${!!m}"`;
-  return `<label class="au-fl"><span class="au-l">${l}</span>${area?`<textarea ${at}>${esc(M[k])}</textarea>`:`<input type="text" ${at} value="${esc(M[k])}" autocomplete="off">`}${m?`<div class="au-er">${err(m)}${o?`<div class="au-e">${tidy(M[k]).length}/${LIM[k]}</div>`:''}</div>`:''}</label>`;
+const over = (k, o=M) => tidy(o[k]).length > LIM[k];
+function lfld(l, k, e, ph, area, from='M'){
+  const src = from === 'A' ? A : M, o = over(k, src), m = o ? `${l.replace(' (Optional)','')} must be ${LIM[k]} characters or fewer.` : e, at = `class="au-in ${m?'bad':''}" data-i="${from}.${k}" placeholder="${esc(ph)}" aria-invalid="${!!m}"`;
+  return `<label class="au-fl"><span class="au-l">${l}</span>${area?`<textarea ${at}>${esc(src[k])}</textarea>`:`<input type="text" ${at} value="${esc(src[k])}" autocomplete="off">`}${m?`<div class="au-er">${err(m)}${o?`<div class="au-e">${tidy(src[k]).length}/${LIM[k]}</div>`:''}</div>`:''}</label>`;
 }
 /* Role list. "Create role" opens on top, then comes back with the new role selected. */
 function rolePick(id, label, val, opts, act, bad, end=''){
@@ -14507,11 +14509,11 @@ function modal(){
   }
   if(M.t === 'invite'){
     const bad = M.email.trim() ? (M.seen ? MAIL[mailBad(M.email)] : '') : M.tried ? 'Enter an email address.' : '';
-    return dlg('Invite New',`<p>They can open Marketplace Admin only after they accept the invitation. The invitation expires in 7 days.</p>${fld('Full name','M.name',M.tried&&!tidy(M.name)?'Enter their full name.':'',{ph:'Enter full name'})}${fld('Work email','M.email',bad,{type:'email',ph:'name@agentsonly.com',h:'Only @agentsonly.com and @tp.com emails can be invited.'})}${pickFld('Role',all,M.tried&&!M.role)}${M.role===SA?SAWARN(tidy(M.name)||'This person'):''}${M.role?summary(M.role):''}`,
+    return dlg('Invite New',`<p>They can open Marketplace Admin only after they accept the invitation. The invitation expires in 7 days.</p>${lfld('Full name','name',M.tried&&!tidy(M.name)?'Enter their full name.':'','Enter full name')}${fld('Work email','M.email',bad,{type:'email',ph:'name@agentsonly.com',h:'Only @agentsonly.com and @tp.com emails can be invited.'})}${pickFld('Role',all,M.tried&&!M.role)}${M.role===SA?SAWARN(tidy(M.name)||'This person'):''}${M.role?summary(M.role):''}`,
       foot('Cancel',M.role===SA&&ask?'Continue':'Send invite','send'));
   }
   if(M.t === 'change') return dlg('Change role',`<p>The new role starts as soon as you change it.</p>${who(u)}${pickFld('New role',all.filter(n=>n!==u.role),M.tried&&!M.role)}${M.role?roleAlert(u,M.role)+summary(M.role):''}`, foot(M.prev?'Back':'Cancel',ask?'Continue':'Change role','dochange'));
-  if(M.t === 'remove') return dlg('Remove user?',`<p>You can invite this person again later.</p>${who(u)}${alertBox('r','Access ends immediately',`${u.n} will be signed out and can’t open Marketplace Admin.`)}<label class="au-fl"><span class="au-l">Reason (Optional)</span><textarea class="au-in" data-i="M.why" placeholder="Why are you removing this person?">${esc(M.why)}</textarea></label>`, foot('Cancel',ask?'Continue':'Remove user','doremove',!ask));
+  if(M.t === 'remove') return dlg('Remove user?',`<p>You can invite this person again later.</p>${who(u)}${alertBox('r','Access ends immediately',`${u.n} will be signed out and can’t open Marketplace Admin.`)}${lfld('Reason (Optional)','why','','Why are you removing this person?',1)}`, foot('Cancel',ask?'Continue':'Remove user','doremove',!ask));
   if(M.t === 'code'){
     const [to, b, red] = {change:[`change ${u&&u.n}’s role`,'Change role'],remove:[`remove ${u&&u.n}`,'Remove user',1],role:['change this role','Apply changes'],del:['delete this role','Delete role',1],invite:['invite a Super Admin','Send invite']}[M.for];
     return dlg('Confirm it’s you',`<p>To ${esc(to)}, enter the 6-digit code we sent to ${esc(me().e)}. We won’t ask again for 2 hours.</p>${codeFld('M')}`, foot('Back',b,'checkcode',red),'s');
@@ -14570,7 +14572,7 @@ function full(){
       if(s === 'used') return auth('You already accepted this invitation','Log in to open Marketplace Admin.',btn('logout','Log in'));
       if(s === 'other') return auth('This invitation is for a different email',`You’re logged in as ${esc(me()?me().e:'')}. Switch to the account that received the invitation.`,btn('switch','Switch account'),lk('home','Go to Marketplace Admin'));
       return auth('You’re invited to Marketplace Admin',`This invitation expires on ${fmt(u.exp)}.`,`<div class="au-inv"><div>Role<b>${esc(u.role)}</b></div><div>Invited by<b>${esc(u.by)}</b></div><div>Email<b>${esc(u.e)}</b></div></div>${btn('accept','Accept invitation')}`);
-    case 'create': { const w = A.tried && !pwOk(A.pw); return auth('Create your account','',fld('Full name','A.name',A.tried&&!tidy(A.name)?'Enter your full name.':'')+lockMail(u.e)+fld('Password','A.pw',w?'Use at least 8 characters, with 3 of these: lower case letters, upper case letters, numbers and special characters.':'',{type:'password'})+fld('Re-enter password','A.pw2',A.tried&&!w&&A.pw!==A.pw2?'The passwords don’t match.':'',{type:'password'})+btn('mkacct','Continue')); }
+    case 'create': { const w = A.tried && !pwOk(A.pw); return auth('Create your account','',lfld('Full name','name',A.tried&&!tidy(A.name)?'Enter your full name.':'','',0,'A')+lockMail(u.e)+fld('Password','A.pw',w?'Use at least 8 characters, with 3 of these: lower case letters, upper case letters, numbers and special characters.':'',{type:'password'})+fld('Re-enter password','A.pw2',A.tried&&!w&&A.pw!==A.pw2?'The passwords don’t match.':'',{type:'password'})+btn('mkacct','Continue')); }
     case 'login': return auth('Marketplace Login',LSUB,fld('Email','A.email',A.tried&&!okMail(A.email)?'Enter a valid email address.':'',{type:'email'})+btn('lemail','Continue')+`<div class="or"><span>or</span></div><button type="button" class="au-btn go" data-au="google">${GOOGLE}Continue with Google</button><p class="su">Don’t have an account? ${lk('signup','Sign up')}</p>`+TERMS);
     case 'password': { const bad = A.fail ? 'Login failed. Invalid user ID or password' : ''; return auth('Marketplace Login',A.join?'Use the password you already have with Agents Only.':LSUB,(A.join?lockMail(A.email):'')+pwFld('Password','pw','current-password',bad,'A')+`<div>${lk('forgot','Forgot password')}</div>`+btn('lpass','Log in').replace('>',A.pw&&!A.fail?'>':' disabled>')+(A.join?'':`<button type="button" class="au-bk" data-au="tologin">${ic('left')}Back to login options</button>`)+TERMS); }
     case 'forgot': return auth('Check your email',`If an account exists for\n<b><u>${esc(A.email)}</u></b>\nyou’ll receive instructions to change your password.`,'',`Didn’t receive the mail? ${lk('sendreset','Send it again')}`).replace(/<div class="au-lh"><svg[\s\S]*?<\/svg>/,`<div class="au-lh"><span class="fi">${ic('mail',24)}</span>`);
@@ -14583,10 +14585,10 @@ function full(){
 /* Every flow, in the order to review them: [name, short description, flows]. Used by the "All flows" page. */
 const FLOWS = [
   ['See who has access','List of users and their details',[['users','List of users'],['menu','Admin Users in the account menu'],['filter','Filter the list by role'],['details','User details'],['nomenu','Recruiter: no Admin Users in the menu'],['nolink','Recruiter: opens a link without access']]],
-  ['Invite someone','Invitations and email errors',[['invite','Invite someone'],['invite-role','Create a new role while inviting'],['invite-super','Invite a Super Admin: needs a code'],['invite-domain','Error: email from another company'],['invite-user','Error: already has access'],['pending','Pending invitation: resend or revoke'],['expired','Expired invitation: send again or remove']]],
+  ['Invite someone','Invitations and email errors',[['invite','Invite someone'],['invite-role','Create a new role while inviting'],['invite-super','Invite a Super Admin: needs a code'],['invite-domain','Error: email from another company'],['invite-user','Error: already has access'],['invite-long','Error: over the character limit'],['pending','Pending invitation: resend or revoke'],['expired','Expired invitation: send again or remove']]],
   ['Accept the invitation','What the invited person sees',[['join','Email, account and code'],['join-account','Already has an Agents Only account'],['link-other','Logged in with a different email'],['link-expired','Expired link'],['link-revoked','Revoked link'],['link-used','Already accepted']]],
-  ['Change or remove access','Needs an email code',[['change','Change a role and confirm with a code'],['change-less','Change a role: access decreases'],['change-super','Make someone a Super Admin'],['code-wrong','Error: wrong email code'],['changed','What the person with a new role gets'],['remove','Remove a user'],['removed','What the removed person gets'],['gone','What the removed person sees'],['gone-settings','Removed person: Account Settings']]],
-  ['Manage roles','What each role can view or edit',[['roles','Roles tab: all roles and their access'],['add-role','Create a role'],['role-used','Error: role name in use'],['edit-role','Edit a role'],['confirm-role','Confirm role changes'],['delete-used','Delete a role: people have it'],['delete-role','Delete a role: no one has it']]],
+  ['Change or remove access','Needs an email code',[['change','Change a role and confirm with a code'],['change-less','Change a role: access decreases'],['change-super','Make someone a Super Admin'],['code-wrong','Error: wrong email code'],['changed','What the person with a new role gets'],['remove','Remove a user'],['remove-long','Error: reason over the character limit'],['removed','What the removed person gets'],['gone','What the removed person sees'],['gone-settings','Removed person: Account Settings']]],
+  ['Manage roles','What each role can view or edit',[['roles','Roles tab: all roles and their access'],['add-role','Create a role'],['role-used','Error: role name in use'],['role-long','Error: over the character limit'],['edit-role','Edit a role'],['confirm-role','Confirm role changes'],['delete-used','Delete a role: people have it'],['delete-role','Delete a role: no one has it']]],
   ['See the other pages','With View only',[['view-tp','Talent Pool'],['view-profile','Agent profile'],['view-sc','Skills Center'],['view-ai','AI Assistant Library']]],
   ['Download a search','From Talent Pool to Downloads',[['request','Request a search download'],['downloads','Downloads: every status'],['dl-failed','Error: request failed'],['dl-empty','No downloads yet'],['dl-hidden','No Talent Pool access: no Downloads in the menu']]],
   ['Manage your account','Password and log out',[['settings','Account Settings: update password'],['settings-error','Error: wrong password, and no match'],['logout','Log out from the account menu'],['login','Log in'],['login-wrong','Error: login failed'],['forgot','Forgot password']]]
@@ -14661,9 +14663,9 @@ const NOTES = {
   roles:['Admin Users: Roles tab',['One row per page and one column per role. A new page adds a row.','The description shows when someone points at a role name.','The pencil opens Edit role. Delete role is inside Edit role.','Super Admin has a padlock. It can’t be edited or deleted, and it’s the only role that can open Admin Users.','The Users row counts people with access. It doesn’t count invitations.','The roles here are examples.']],
   details:['User details',['Permissions come from the role. They can’t be changed for one person.','Change role opens on top. Back, X and Escape go back to User details.']],
   detailsInv:['Invitation details',['Shows when the invitation expires. To change the role, revoke the invitation and send a new one.']],
-  invite:['Invite',['Only @agentsonly.com and @tp.com emails can be invited. Check the email when the person leaves the field.','Create New Role is the first option in the role list. After the role is created, this pop-up comes back with the new role selected.','Send invite is always enabled. If something is missing or wrong, show an error on each field and move to the first one.','Assumption: the invitation expires after 7 days.','Assumption: only inviting a Super Admin needs an email code.']],
+  invite:['Invite',['A full name has up to 60 characters. People can type past the limit, but can’t send.','Only @agentsonly.com and @tp.com emails can be invited. Check the email when the person leaves the field.','Create New Role is the first option in the role list. After the role is created, this pop-up comes back with the new role selected.','Send invite is always enabled. If something is missing or wrong, show an error on each field and move to the first one.','Assumption: the invitation expires after 7 days.','Assumption: only inviting a Super Admin needs an email code.']],
   change:['Change role',['The message says if access will increase, decrease, change or stay the same.','The new role applies straight away, even if the person is logged in. They get an email.','An email code is needed, unless one was entered in the last 2 hours.']],
-  remove:['Remove user',['The person is logged out straight away.','The reason is optional. The removed person doesn’t see it.']],
+  remove:['Remove user',['The person is logged out straight away.','The reason is optional. It has up to 150 characters. The removed person doesn’t see it.']],
   code:['Email code',['Needed for changing a role, removing someone, editing a role, deleting a role that people have, and inviting a Super Admin.','Assumption: a correct code covers the next 2 hours.']],
   add:['Create New Role',['Every page starts at No access. A role needs a name that isn’t in use, and access to at least one page.','A role name has up to 60 characters and a description up to 150. People can type past the limit, but can’t save.','Creating a role doesn’t need an email code, because it doesn’t give anyone access.']],
   edit:['Edit role',['If only the description changes, the button says Save changes and no code is needed.']],
@@ -14710,7 +14712,7 @@ function pins(){ document.querySelectorAll('.au-tw').forEach(t => t.classList.to
 /* ---------- actions ---------- */
 const drop = u => { st.users.splice(st.users.indexOf(u),1); };
 const open = o => { if(!M) back = document.activeElement; M = o; ui.dd = ''; ui.next = null; focusIn(); };
-const focusIn = () => setTimeout(() => { const d = document.querySelector('.au-m'); if(d && !d.contains(document.activeElement)) (d.querySelector('.au-mb input:not([type=radio]),.au-mb textarea,.au-mb .au-dt') || d.querySelector('.au-mf [data-main]') || d).focus({preventScroll:true}); }, 0);
+const focusIn = () => setTimeout(() => { const d = document.querySelector('.au-m'); if(d && !d.contains(document.activeElement)) (M && M.t === 'code' && d.querySelector('.au-mb input') || d).focus({preventScroll:true}); }, 0);
 const done = msg => { M = null; ui.dd = ''; if(msg) showToast(msg); };
 const next = (id,t,b,a) => { ui.next = {id,t,b,a}; };
 const askCode = f => { const p = M; M = {t:'code',for:f,id:p.id,prev:p,code:''}; ui.dd = ''; focusIn(); };
@@ -14743,8 +14745,8 @@ const act = {
   dd: v => { ui.dd = ui.dd === v ? '' : v; if(ui.dd) setTimeout(() => { const o = document.querySelector('.au-dm [aria-selected=true], .au-dm button, .au-fm button'); if(o) o.focus({preventScroll:true}); }, 0); },
   details: v => open({t:'details',id:+v}), invite: () => open({t:'invite',name:'',email:'',role:''}), change: v => open({t:'change',id:+v,role:'',prev:M}), remove: v => open({t:'remove',id:+v,why:''}),
   pickrole: v => { M.role = v; closeDd(); }, mvrole: v => { M.mv[ui.dd.slice(2)] = v; closeDd(); },
-  send: () => { const ok = tidy(M.name) && !mailBad(M.email) && M.role; if(!ok) return missing(); M.role === SA ? guard(true,'invite') : finish.invite(M); },
-  dochange: () => guard(!!M.role,'change'), doremove: () => guard(true,'remove'),
+  send: () => { const ok = tidy(M.name) && !over('name') && !mailBad(M.email) && M.role; if(!ok) return missing(); M.role === SA ? guard(true,'invite') : finish.invite(M); },
+  dochange: () => guard(!!M.role,'change'), doremove: () => guard(!over('why'),'remove'),
   dodel: () => { const mv = movers(M.old); mv.length ? guard(mv.every(u => M.mv[u.id]),'del') : finish.del(M); },
   addrole: () => { const at = ui.dd; open({t:'add',name:'',d:'',tp:0,sc:0,old:null,at,from:M}); }, editrole: v => { const r = role(v); open({t:'edit',old:v,name:v,d:r.d,tp:r.tp,sc:r.sc}); }, delrole: () => { M.t = 'del'; M.mv = M.mv || {}; M.tried = false; focusIn(); }, backform: () => { M.t = 'edit'; M.tried = false; focusIn(); }, apply: () => guard(true,'role'),
   docreate: () => { if(!roleOk()) return missing(); const n = tidy(M.name), p = M.from, at = M.at; st.roles.push({n,d:tidy(M.d),tp:M.tp,sc:M.sc,by:me().n,at:new Date().toISOString().slice(0,10)}); if(p){ M = p; if(p.t === 'del') p.mv[at.slice(2)] = n; else p.role = n; showToast(`${n} role created`); focusIn(); } else done(`${n} role created`); },
@@ -14757,7 +14759,7 @@ const act = {
   home: () => { st.link = ''; enter(); }, logout: () => { const s = linkState(); A = {email: pg === 'invite' ? (s === 'used' ? guest().e : '') : (me()||st.gone||{e:''}).e}; full2('login'); },
   lemail: () => { A.tried = true; if(okMail(A.email)){ A.tried = false; A.pw = ''; A.fail = false; pg = 'password'; } }, lpass: () => { if(!A.pw) return; if(A.pw.toLowerCase() === 'wrong' || !A.join && !known(A.email)){ A.fail = true; setTimeout(() => document.querySelector('.au-lc .au-in.bad').focus(), 0); return; } A.code = ''; pg = 'code'; },
   tologin: () => { A = {email:A.email}; pg = 'login'; }, forgot: () => { pg = 'forgot'; }, sendreset: () => showToast(`Email sent again to ${A.email}`), google: () => showToast('Continue with Google isn’t part of this prototype'), signup: () => showToast('Sign up isn’t part of this prototype'),
-  accept: () => { const u = guest(), has = hasAcct(); A = {join:true,email:u.e,name:u.n,pw:'',pw2:''}; pg = has ? 'password' : 'create'; }, mkacct: () => { A.tried = true; if(tidy(A.name) && pwOk(A.pw) && A.pw === A.pw2){ A.tried = false; A.code = ''; pg = 'code'; } }, switch: () => { st.link = ''; },
+  accept: () => { const u = guest(), has = hasAcct(); A = {join:true,email:u.e,name:u.n,pw:'',pw2:''}; pg = has ? 'password' : 'create'; }, mkacct: () => { A.tried = true; if(tidy(A.name) && !over('name', A) && pwOk(A.pw) && A.pw === A.pw2){ A.tried = false; A.code = ''; pg = 'code'; } }, switch: () => { st.link = ''; },
   lcode: () => {
     if(!/^\d{6}$/.test(A.code||'')){ A.err = false; A.tried = true; return; } if(A.code === '000000'){ A.err = true; return; }
     st.codeAt = 0;
@@ -14797,7 +14799,7 @@ function start(id){
   const c = $('toast-container'); if(c) c.innerHTML = ''; if($('avatar-dropdown').style.display === 'flex') toggleAvatarMenu();
   let to = 'admin-users', then = null; const G = 3, X1 = (o={}) => { const u = {id:++seq,n:'Taylor Jordan',e:'taylor.jordan@agentsonly.com',role:'Recruiter',by:'Shey Doe',s:'Invited',exp:days(7),...o}; st.users.push(u); st.guest = {...u}; return u; };
   const inv = o => () => open({t:'invite',name:'Taylor Jordan',email:'taylor.jordan@agentsonly.com',role:'Recruiter',seen:true,...o}), menu = i => () => { const u = byId(i); ui.page = Math.floor(shown().indexOf(u)/ui.per)+1; render(); setTimeout(() => { const b = document.querySelector(`[aria-controls="admin-row-menu-au${i}"]`); b.scrollIntoView({block:'center'}); toggleRowMenu('au'+i); }, 50); };
-  const mailOf = p => () => { pg = p; };
+  const mailOf = p => () => { pg = p; }, LONG = ['Maria Fernanda Isabella de la Concepcion Villanueva-Santos Reyes','Customer support recruiter for Philippines and Colombia projects','Finds agents for customer support projects in the Philippines and Colombia, manages their profiles, and helps the team choose skills tests for new projects.','Moved to another team in January and no longer works on Marketplace projects. The manager asked us to remove access once the handover to the new lead is done.'];
   switch(id){
     case 'flows': then = mailOf('flows'); break;
     case 'settings': to = 'account-settings'; break; case 'settings-error': to = 'account-settings'; then = () => Object.assign(S,{cur:'wrong',pw:'Welcome2026!',pw2:'Welcome2025!',bad:true,seen:true}); break;
@@ -14808,6 +14810,7 @@ function start(id){
     case 'menu': to = 'admin-home'; then = toggleAvatarMenu; break; case 'details': then = () => act.details(5); break;
     case 'nomenu': st.me = G; to = 'admin-home'; then = toggleAvatarMenu; break; case 'nolink': st.me = G; break;
     case 'invite': then = () => act.invite(); break; case 'invite-role': then = () => { inv({role:''})(); ui.dd = 'role'; }; break; case 'invite-super': then = inv({role:SA}); break; case 'invite-domain': then = inv({email:'taylor@example.com'}); break; case 'invite-user': then = inv({name:'Sam Wang',email:'sam.wang@agentsonly.com'}); break;
+    case 'invite-long': then = inv({name:LONG[0]}); break; case 'role-long': ui.tab = 'roles'; then = () => open({t:'add',name:LONG[1],d:LONG[2],tp:1,sc:2,old:null}); break; case 'remove-long': then = () => open({t:'remove',id:G,why:LONG[3]}); break;
     case 'pending': then = menu(11); break; case 'expired': then = menu(12); break;
     case 'join': X1(); then = mailOf('mail-invite'); break; case 'join-account': X1({n:'Alex Kim',e:'alex.kim@tp.com'}); then = mailOf('mail-invite'); break;
     case 'link-other': X1(); st.me = 10; st.link = 'other'; to = 'admin-home'; then = mailOf('invite'); break; case 'link-expired': X1({s:'Expired',exp:days(-1)}); then = mailOf('invite'); break; case 'link-revoked': then = mailOf('invite'); break; case 'link-used': X1({s:'Active'}); then = mailOf('invite'); break;
@@ -14856,7 +14859,7 @@ document.addEventListener('keydown', e => {
   if(/^Arrow(Up|Down)$/.test(e.key) && ui.dd){ const l = [...document.querySelectorAll('.au-dm button,.au-fm button')]; e.preventDefault(); l[(l.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); return; }
   if(e.key === 'Tab' && M && !e.target.closest('#au-proto')){ const f = [...document.querySelectorAll('.au-m button,.au-m input,.au-m textarea')], a = f[0], z = f[f.length-1], c = document.activeElement; if(!c.closest('.au-m') || !e.shiftKey && c === z){ e.preventDefault(); a.focus(); } else if(e.shiftKey && (c === a || c.matches('.au-m'))){ e.preventDefault(); z.focus(); } }
 }, true);
-const showTip = e => { const t = e.target.closest && e.target.closest('[data-tip]'), b = $('au-tt'); if(!t){ b.hidden = true; return; } b.textContent = t.dataset.tip; b.hidden = false; const r = t.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight; b.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + 'px'; b.style.top = (r.top > h + 12 ? r.top - h - 6 : r.bottom + 6) + 'px'; };
+const showTip = e => { const t = e.target.closest && e.target.closest('[data-tip]'), b = $('au-tt'); if(!t){ b.hidden = true; return; } b.textContent = t.dataset.tip; b.hidden = false; const r = t.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, mid = r.left + r.width/2, x = Math.max(8, Math.min(innerWidth - w - 8, mid - w/2)), up = r.top > h + 14; b.style.left = x + 'px'; b.style.setProperty('--ax', (mid - x) + 'px'); b.classList.toggle('below', !up); b.style.top = (up ? r.top - h - 10 : r.bottom + 10) + 'px'; };
 document.addEventListener('mouseover', showTip); document.addEventListener('focusin', showTip);
 addEventListener('scroll', () => { place(); pins(); $('au-tt').hidden = true; }, true); addEventListener('resize', () => { place(); pins(); });
 function fromHash(){ ready = true; const h = location.hash; if(h === '#admin-users') start('users'); else if(h === '#admin-users-roles') start('roles'); else if(h === '#account-settings') start('settings'); else if(h === '#downloads') start('downloads'); else if(h.startsWith('#au-')) start(h.slice(4)); }
