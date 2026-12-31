@@ -7,6 +7,7 @@ Clickable prototypes for the admin side of Marketplace. Every page runs in the b
 | Page | What it shows | Link |
 | --- | --- | --- |
 | Skills Center admin (v2) | The current admin prototype: Test Library (Typeform and simulation tests), Add Skills Test, AI Assistant Library, inviting agents, Talent Pool results and the AI Interview tab | https://mhuynh-agentsonly.github.io/admin-marketplace/skills-center-admin-v2.html |
+| Admin Users | Who can open Marketplace Admin and what each role can view or edit, plus Account Settings, Downloads and Log out. The link opens a list of every flow | https://mhuynh-agentsonly.github.io/admin-marketplace/skills-center-admin-v2.html#au-flows |
 | Skills Center admin (v1) | The earlier version | https://mhuynh-agentsonly.github.io/admin-marketplace/skills-center-admin-v1.html |
 | Admin demo (v2) | The Add Skills Test demo flow | https://mhuynh-agentsonly.github.io/admin-marketplace/admin-demo-v2.html |
 
